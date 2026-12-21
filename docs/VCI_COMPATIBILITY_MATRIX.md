@@ -20,7 +20,7 @@ The application uses a driver-provider architecture. A device is considered usab
 
 This matrix is a target integration plan, not a claim that every listed adapter currently works.
 
-## Diagnostic coverage levels
+## Current generic scan workflow\n\nWhen a compatible provider is installed and connected, the generic scan coordinator can negotiate the ELM protocol, traverse advertised Mode 01 PID blocks, read catalogued standard live PIDs, read readiness status, and request stored/pending/permanent DTCs. Mode 02 freeze-frame requests are available for explicit PID/frame requests. This is generic powertrain OBD-II coverage only; it does not scan enhanced ECU modules.\n\n## Diagnostic coverage levels
 
 1. **Generic OBD-II**: emissions-related powertrain data and standardized read-only services exposed by the vehicle and adapter.
 2. **Enhanced powertrain**: manufacturer-specific engine/transmission data, requiring OEM definitions and a compatible interface.
