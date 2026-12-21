@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Milestone 1 — Android foundation
+- [x] Multi-language app interface (Arabic, English, Kurdish, Turkish, Persian, French, German, Spanish, Russian, Chinese and Hindi)
+- [x] Persistent in-app language selection and automatic RTL/LTR layout direction
+- [x] Localized diagnostic text reports and PID labels
 - [x] Kotlin + Jetpack Compose app shell
 - [x] Arabic-first diagnostic dashboard
 - [x] Hardware-neutral VCI transport abstraction (vendor driver pending)
