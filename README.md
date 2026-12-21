@@ -46,3 +46,5 @@ The app is a development foundation, not yet a validated workshop diagnostic ins
 ## First validation vehicle
 
 Kia Optima 2019 is the first intended test target only. Exact trim, engine, market configuration and ECU topology must be identified before claiming coverage.
+
+- تتبع حالة مراجعة الترجمة لكل لغة: REVIEWED أو DRAFT أو ENGLISH_FALLBACK أو MISSING. الترجمات الأولية الحالية غير مراجعة بشرياً، لذلك لا تعرض على أنها ترجمة معتمدة.
