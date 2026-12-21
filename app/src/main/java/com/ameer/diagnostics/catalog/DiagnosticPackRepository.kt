@@ -78,5 +78,5 @@ class DiagnosticKnowledgeStore {
     (e.models.isEmpty()||(model!=null&&e.models.any{it.equals(model,true)}))&&
     (e.modelYears==null||(year!=null&&year in e.modelYears))&&
     (e.engineCodes.isEmpty()||(engineCode!=null&&e.engineCodes.any{it.equals(engineCode,true)}))
-  }.sortedWith(compareBy<DiagnosticCodeEntry>{it.kind==KnowledgeKind.GENERIC_SAE}.thenByDescending{it.evidence.ordinal})
+  }.sortedWith(compareBy<DiagnosticCodeEntry>{it.kind==KnowledgeKind.GENERIC_SAE}.thenByDescending { when(it.evidence) { EvidenceLevel.VERIFIED -> 4; EvidenceLevel.PUBLISHED_REFERENCE -> 3; EvidenceLevel.COMMUNITY -> 2; EvidenceLevel.UNKNOWN -> 1 } })
 }
