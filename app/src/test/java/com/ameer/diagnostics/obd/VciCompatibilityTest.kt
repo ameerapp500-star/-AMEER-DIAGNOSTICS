@@ -10,7 +10,7 @@ class VciCompatibilityTest {
         assertTrue(generic.canScan(DiagnosticModule.ENGINE))
         assertFalse(generic.canScan(DiagnosticModule.ABS))
         assertFalse(generic.canScan(DiagnosticModule.SRS_AIRBAG))
-        assertEquals(setOf(0x01, 0x03, 0x07, 0x09, 0x0A), generic.readOnlyObdServices)
+        assertEquals(setOf(0x01, 0x02, 0x03, 0x07, 0x09, 0x0A), generic.readOnlyObdServices)
     }
 
     @Test fun protocolMustBeDeclaredByAdapter() {
