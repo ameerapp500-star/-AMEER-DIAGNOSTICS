@@ -96,7 +96,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                     context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                         ?: error("Could not read selected diagnostic pack")
                 }
-                packArchive.importEnvelope(json)
+                withContext(Dispatchers.IO) { packArchive.importEnvelope(json) }
             }.getOrElse { com.ameer.diagnostics.catalog.PackArchiveImportResult(false, errors = listOf(it.message ?: "import_failed")) }
             installedPacks = packArchive.installed()
             packStatus = if (imported.accepted) {
@@ -108,8 +108,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
     }
     LaunchedEffect(Unit) {
         if (hasPermission) refreshDevices()
-        reports = store.list()
-        packArchive.restore()
+        reports = withContext(Dispatchers.IO) { store.list() }
+        withContext(Dispatchers.IO) { packArchive.restore() }
         installedPacks = packArchive.installed()
     }
 
@@ -163,8 +163,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                 )
                 val result = GenericObdScanCoordinator(Elm327Client(active)).scan(identity, adapterName)
                 session = result.session
-                store.save(result.session, lang)
-                reports = store.list()
+                withContext(Dispatchers.IO) { store.save(result.session, lang); reports = store.list() }
                 scanStatus = label(lang, "complete") + ": " + result.session.dtcs.size + " DTC / " + result.session.liveValues.size + " PID"
             }.onFailure { scanStatus = label(lang, "failed") + ": " + (it.message ?: it.javaClass.simpleName) }
             busy = false
