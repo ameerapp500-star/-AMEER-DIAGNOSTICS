@@ -280,6 +280,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
                                     Text(dtc.code + " · " + dtc.status, fontWeight = FontWeight.SemiBold)
                                     Text(k.title)
                                     Text(k.explanation, style = MaterialTheme.typography.bodySmall)
+                                    Text(k.safetyNote, style = MaterialTheme.typography.bodySmall)
+                                    Text(k.source + " · " + k.translationQuality.name, style = MaterialTheme.typography.labelSmall)
                                 }
                                 Divider()
                                 Text(label(lang, "live") + " (" + s.liveValues.size + ")", fontWeight = FontWeight.Bold)
