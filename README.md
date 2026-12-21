@@ -4,19 +4,19 @@
 
 ## Current development status
 
-- تطبيق Android أولي باستخدام Kotlin وJetpack Compose.
+- تطبيق Android باستخدام Kotlin وJetpack Compose يتضمن لوحة تشغيل فعلية لاختيار المركبة، وإدارة الاتصال، وبدء الفحص، وعرض النتائج والتقارير.
 - واجهة متعددة اللغات: العربية والإنجليزية والكردية والتركية والفارسية والفرنسية والألمانية والإسبانية والروسية والصينية والهندية.
 - اختيار اللغة محفوظ محلياً، مع ضبط اتجاه الواجهة تلقائياً للغات RTL.
 - إنشاء تقارير تشخيصية مترجمة حسب لغة التطبيق للغات المدعومة.
 - طبقة توافق VCI قائمة على تعريفات قابلة للإضافة، مع سجل مزودات واكتشاف البروتوكول المعلن من الجهاز.
 - جسر موحد يربط تعريفات الشركات بعميل OBD الحالي، مع قائمة سماح تمنع أوامر المسح والبرمجة.
 - مصفوفة استهداف لأجهزة ELM327 Bluetooth/USB/BLE/Wi-Fi وSTN وJ2534 وCAN FD وDoIP وواجهات OEM؛ هذه عائلات مستهدفة وليست أجهزة تم التحقق منها بعد.
-- لا يوجد حتى الآن تعريف Bluetooth/USB/BLE/Wi-Fi فعلي مدمج، ولا اختبار على سيارة حقيقية.
+- أضيف تعريف اتصال Bluetooth Classic SPP فعلي لأجهزة ELM327 المتوافقة، مع تهيئة ELM والتحقق من استجابة الجهاز وتحديد البروتوكول. BLE/USB/Wi-Fi وبقية الواجهات غير مدمجة بعد، ولم يتم التحقق على سيارة حقيقية.
 - أوامر OBD-II المسموح بها في النواة الحالية للقراءة فقط.
 - منسق فحص OBD-II للقراءة فقط: تفاوض البروتوكول، اجتياز كتل PIDs المعلنة، قراءة القراءات المعروفة، حالة الجاهزية، وأكواد الأعطال المخزنة/المعلقة/الدائمة.
 - طلبات Freeze Frame القياسية Mode 02 للقراءة فقط، مع تصحيح تحليل ترتيب الاستجابة القياسي.
 - دعم إعادة تجميع ISO-TP من إطارات CAN المسجلة/المقدمة للنواة، وليس من ناقل CAN حي.
-- محمّل حزم تشخيص JSON بإصدارات وفحص SHA-256، والتحقق من المصدر والترخيص وانطباق الشركة والطراز والسنة والمحرك، مع سجل إصدارات يمنع الرجوع لإصدار أقدم. الهاش يكشف تلف النقل فقط ولا يثبت هوية الناشر؛ توقيع الناشر والتخزين الدائم والتحديث الشبكي ما زالت مطلوبة.
+- محمّل حزم تشخيص JSON بإصدارات وفحص SHA-256، والتحقق من المصدر والترخيص وانطباق الشركة والطراز والسنة والمحرك، مع تخزين محلي خاص واستعادة وإدارة الحزم من داخل التطبيق. الهاش يكشف تلف النقل فقط ولا يثبت هوية الناشر؛ توقيع الناشر والتحديث الشبكي ما زالت مطلوبة.
 - ربط تفسير أكواد DTC بالتقارير: يستخدم الترجمات المعتمدة المتوفرة، ثم كتالوج العربية الحالي عند اختيار العربية، وإلا يوضح صراحة عدم توفر ترجمة مراجعة بدلاً من اختراع ترجمة.
 - طبقة كتالوج تشخيص متعدد اللغات مع بحث بالنص المترجم أو الإنجليزي، واسترجاع اللغة حسب locale مع fallback.
 - فصل صريح بين تعريفات SAE العامة وبيانات OEM ونشرات الخدمة، مع مصدر ومستوى دليل وقيود انطباق حسب الطراز والسنة والمحرك.
@@ -41,7 +41,7 @@ The current protocol scope is read-only. It does not clear DTCs, run actuator te
 
 Open the project in a current Android Studio release and sync Gradle. GitHub Actions is configured to run unit tests and assemble a debug APK. A successful workflow run and uploaded artifact are required before claiming build success.
 
-The app is a development foundation, not yet a validated workshop diagnostic instrument. Real vehicle support must be confirmed with a documented VCI and controlled tests.
+The app now has a concrete Bluetooth Classic ELM327 transport and a usable generic OBD-II workflow, but it is not yet a validated workshop diagnostic instrument. No physical VCI or vehicle test has been performed; all live support must be confirmed with real hardware and controlled tests.
 
 ## First validation vehicle
 
