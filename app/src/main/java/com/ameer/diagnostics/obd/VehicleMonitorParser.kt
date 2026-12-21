@@ -27,9 +27,8 @@ object VehicleMonitorParser {
         require(requestedPid in 0..255)
         val bytes = ObdDecoders.parseHexBytes(response)
         val marker = bytes.indexOfFirst { it == 0x42 }
-        if (marker < 0 || marker + 3 >= bytes.size || bytes[marker + 1] != 0x02 ||
-            bytes[marker + 2] != requestedPid
-        ) return null
+        // Mode 02 positive response: 42 PID frame-number A [B...]
+        if (marker < 0 || marker + 3 >= bytes.size || bytes[marker + 1] != requestedPid) return null
         val a = bytes[marker + 3]
         val b = bytes.getOrNull(marker + 4) ?: 0
         val decoded = when (requestedPid) {
