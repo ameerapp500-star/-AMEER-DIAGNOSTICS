@@ -14,7 +14,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.ameer.diagnostics.i18n.LanguageCatalog
 import com.ameer.diagnostics.catalog.DiagnosticKnowledgeStore
@@ -315,8 +315,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
                         }
                     }
 
-                    Card {
-                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(label(lang, "obdScan"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(label(lang, "scope"), style = MaterialTheme.typography.bodySmall)
                             Button(
@@ -372,7 +372,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                     }
 
                     Text(label(lang, "knowledgePacks"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Card {
+                    Card(elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(label(lang, "packIntegrity"), style = MaterialTheme.typography.bodySmall)
                             Button(onClick = { packPicker.launch(arrayOf("application/json", "text/plain")) }) {
@@ -397,9 +397,9 @@ private fun DiagnosticsApp(initialLanguage: String) {
                     }
 
                     Text(label(lang, "reports"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    if (reports.isEmpty()) Text(label(lang, "noReports"))
+                    if (reports.isEmpty()) Text(label(lang, "noReports"), color = muted)
                     reports.forEach { report ->
-                        Card {
+                        Card(elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Text(report.id, fontWeight = FontWeight.Bold)
                                 Text(report.sizeBytes.toString() + " bytes", style = MaterialTheme.typography.labelSmall)
