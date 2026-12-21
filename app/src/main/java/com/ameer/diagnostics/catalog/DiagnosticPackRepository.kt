@@ -56,8 +56,9 @@ object DiagnosticPackReader {
  }
  private fun localized(o:JSONObject?):LocalizedText {
   val values=mutableMapOf<String,String>()
-  if(o!=null){val keys=o.keys();while(keys.hasNext()){val k=keys.next();val v=o.optString(k).trim();if(v.isNotBlank())values[k.lowercase(Locale.ROOT)]=v}}
-  return LocalizedText(values,values["en"].orEmpty())
+  if(o!=null){val keys=o.keys();while(keys.hasNext()){val k=keys.next();if(k=="_reviewed")continue;val v=o.optString(k).trim();if(v.isNotBlank())values[k.lowercase(Locale.ROOT)]=v}}
+  val reviewed=(o?.optJSONArray("_reviewed")?.let { a -> (0 until a.length()).map { a.optString(it).lowercase(Locale.ROOT) }.toSet() } ?: emptySet())
+  return LocalizedText(values,values["en"].orEmpty(),reviewed)
  }
  private fun JSONArray?.asStrings():Set<String> = if(this==null) emptySet() else (0 until length()).map{optString(it).trim()}.filter{it.isNotBlank()}.toSet()
 }
