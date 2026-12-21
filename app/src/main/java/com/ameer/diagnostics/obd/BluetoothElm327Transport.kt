@@ -27,7 +27,6 @@ class BluetoothElm327Transport(
     override suspend fun connect() = withContext(Dispatchers.IO) {
         check(!isConnected) { "Adapter is already connected" }
         val device = adapter.getRemoteDevice(deviceAddress)
-        adapter.cancelDiscovery()
         var candidate: BluetoothSocket? = null
         try {
             candidate = device.createRfcommSocketToServiceRecord(sppUuid)
