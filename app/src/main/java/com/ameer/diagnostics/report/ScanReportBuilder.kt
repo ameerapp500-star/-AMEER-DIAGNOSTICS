@@ -9,10 +9,10 @@ import java.util.Locale
 
 object ScanReportBuilder {
     /** Backward-compatible Arabic report entry point. */
-    fun toArabicText(session: ScanSession): String = toText(session, "ar")
+    fun toArabicText(session: ScanSession, knowledgeStore: com.ameer.diagnostics.catalog.DiagnosticKnowledgeStore? = null): String = toText(session, "ar", knowledgeStore)
 
     /** Creates a report in the selected app language; unknown tags safely fall back to English. */
-    fun toText(session: ScanSession, languageTag: String): String {
+    fun toText(session: ScanSession, languageTag: String, knowledgeStore: com.ameer.diagnostics.catalog.DiagnosticKnowledgeStore? = null): String {
         val tag = LanguageCatalog.normalize(languageTag)
         val date = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
             .format(Date(session.startedAtEpochMs))
@@ -35,7 +35,7 @@ object ScanReportBuilder {
             appendLine(t.faultCodes)
             if (session.dtcs.isEmpty()) appendLine(t.noFaults)
             session.dtcs.forEach { dtc ->
-                val knowledge = DiagnosticKnowledgeResolver.resolve(dtc.code, tag)
+                val knowledge = DiagnosticKnowledgeResolver.resolve(dtc.code, tag, knowledgeStore, session.vehicle.make, session.vehicle.model, session.vehicle.modelYear, session.vehicle.engine)
                 appendLine("${dtc.code} — ${translateStatus(dtc.status, tag)} — ${knowledge.title}")
                 if (knowledge.translationQuality != com.ameer.diagnostics.catalog.TranslationQuality.REVIEWED) {
                     appendLine("  Translation quality: ${knowledge.translationQuality.name}")
