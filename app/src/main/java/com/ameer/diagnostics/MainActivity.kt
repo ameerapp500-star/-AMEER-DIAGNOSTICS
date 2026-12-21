@@ -90,18 +90,22 @@ private fun DiagnosticsApp(initialLanguage: String) {
             runCatching {
                 transport?.disconnect()
                 val next = BluetoothElm327Transport(adapter ?: error("Bluetooth unavailable"), device.address)
-                next.connect()
-                val client = Elm327Client(next)
-                val handshake = client.initialize()
-                if (handshake.any { it.contains("?", true) || it.contains("ERROR", true) }) {
-                    next.disconnect()
-                    error("The paired device did not accept ELM327 initialization commands")
+                try {
+                    next.connect()
+                    val client = Elm327Client(next)
+                    val handshake = client.initialize()
+                    if (handshake.any { it.contains("?", true) || it.contains("ERROR", true) }) {
+                        error("The paired device did not accept ELM327 initialization commands")
+                    }
+                    val protocol = client.detectProtocol()?.displayName
+                    transport = next
+                    adapterName = device.name ?: device.address
+                    connection = label(lang, "connected") + ": " + (device.name ?: device.address) +
+                        (protocol?.let { " · " + it } ?: "")
+                } catch (error: Exception) {
+                    runCatching { next.disconnect() }
+                    throw error
                 }
-                val protocol = client.detectProtocol()?.displayName
-                transport = next
-                adapterName = device.name ?: device.address
-                connection = label(lang, "connected") + ": " + (device.name ?: device.address) +
-                    (protocol?.let { " · " + it } ?: "")
             }.onFailure {
                 transport = null
                 adapterName = null
