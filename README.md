@@ -16,21 +16,24 @@
 - منسق فحص OBD-II للقراءة فقط: تفاوض البروتوكول، اجتياز كتل PIDs المعلنة، قراءة القراءات المعروفة، حالة الجاهزية، وأكواد الأعطال المخزنة/المعلقة/الدائمة.
 - طلبات Freeze Frame القياسية Mode 02 للقراءة فقط، مع تصحيح تحليل ترتيب الاستجابة القياسي.
 - دعم إعادة تجميع ISO-TP من إطارات CAN المسجلة/المقدمة للنواة، وليس من ناقل CAN حي.
-- اختبارات وحدات لمنطق التحليل؛ يجب انتظار نجاح GitHub Actions قبل اعتبار البناء والاختبارات متحققين.
+- طبقة كتالوج تشخيص متعدد اللغات مع بحث بالنص المترجم أو الإنجليزي، واسترجاع اللغة حسب locale مع fallback.
+- فصل صريح بين تعريفات SAE العامة وبيانات OEM ونشرات الخدمة، مع مصدر ومستوى دليل وقيود انطباق حسب الطراز والسنة والمحرك.
+- بيانات SAE الأولية الحالية محدودة للتجربة وليست قاعدة شاملة؛ بيانات OEM تحتاج مصادر رسمية أو تراخيص صالحة ومراجعة مختصين.
+- اختبارات وحدات لمنطق التحليل والكتالوج؛ يجب انتظار نجاح GitHub Actions قبل اعتبار البناء والاختبارات متحققين.
 
 ## Architecture
 
 - Android app: Kotlin + Jetpack Compose.
 - Diagnostic domain: vehicle identity, DTC, PID, scan session and report models.
+- Knowledge layer: locale-aware DTC catalog, manufacturer references, provenance/evidence metadata and vehicle applicability filtering.
 - Protocol layer: OBD-II request boundary, generic read-only scan coordinator, supported-PID traversal, readiness/DTC/freeze-frame parsers and ISO-TP offline reassembly.
 - Transport layer: vendor-independent VCI interface, capability handshake, driver-provider registry and a provider-to-OBD bridge with a strict read-only allowlist.
 - Compatibility strategy: separate transport support (Bluetooth/BLE/USB/Wi-Fi/vendor SDK) from vehicle protocol support (ISO 9141, KWP, CAN, CAN FD, DoIP, J1939) and ECU/module coverage.
-- See `docs/VCI_COMPATIBILITY_MATRIX.md` for targeted adapter families and validation gates.
-- Future extensions: UDS, manufacturer-specific ECU diagnostics and licensed service coverage.
+- See docs/VCI_COMPATIBILITY_MATRIX.md and docs/DIAGNOSTIC_KNOWLEDGE_LOCALIZATION.md.
 
 ## Safety boundary
 
-The current protocol scope is read-only. It does not clear DTCs, run actuator tests, perform security access, code/adapt modules, or flash ECUs. Such capabilities remain excluded until independently reviewed and supported by verified vehicle-specific procedures, compatible hardware and authorization.
+The current protocol scope is read-only. It does not clear DTCs, run actuator tests, perform security access, code/adapt modules, or flash ECUs. Catalog content is explanatory only and cannot trigger vehicle operations.
 
 ## Development and validation
 
