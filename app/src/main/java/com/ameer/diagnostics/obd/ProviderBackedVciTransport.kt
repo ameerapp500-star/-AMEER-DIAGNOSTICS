@@ -49,7 +49,7 @@ class ProviderBackedVciTransport(
         command in setOf("ATZ", "ATE0", "ATL0", "ATS0", "ATH0", "ATSP0", "ATDPN", "ATDP")
 
     private fun isAllowedObdRequest(command: String): Boolean {
-        if (!command.matches(Regex("[0-9A-F]{2,4}"))) return false
+        if (!command.matches(Regex("[0-9A-F]{2,6}"))) return false
         val service = command.take(2).toIntOrNull(16) ?: return false
         if (service !in setOf(0x01, 0x02, 0x03, 0x07, 0x09, 0x0A)) return false
         return when (service) {
