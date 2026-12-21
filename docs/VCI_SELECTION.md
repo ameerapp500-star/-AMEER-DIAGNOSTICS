@@ -15,3 +15,4 @@ Score each candidate on protocol coverage, Android integration, documentation qu
 
 ## Purchase gate
 No purchase is approved until the exact model, SDK access, compatibility and total delivered cost are confirmed.
+\n\n## Supported architecture target\nThe codebase now separates adapter transport, vehicle protocol and ECU module coverage. See `VCI_COMPATIBILITY_MATRIX.md` for the targeted adapter families. None of the listed hardware families should be treated as supported until a matching Android driver/provider is implemented and validated. Generic ELM-compatible OBD access does not imply ABS, SRS, transmission or body-module access.\n
