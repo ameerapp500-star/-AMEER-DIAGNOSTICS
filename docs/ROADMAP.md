@@ -32,6 +32,8 @@
 - [x] Capability-based VCI descriptor, transport/protocol/module model and driver-provider registry
 - [x] Provider-to-OBD transport bridge with strict read-only command allowlist
 - [x] Generic OBD-II capability profile that does not claim enhanced ECU coverage
+- [x] Generic OBD-II scan orchestration for advertised PIDs, readiness and standard DTC services
+- [x] Read-only Mode 02 freeze-frame request path and standard response layout parser
 - [x] ELM protocol-number detection and common adapter-response classification
 - [ ] Implement and validate actual Bluetooth Classic / BLE / USB Host / Wi-Fi drivers
 - [ ] Add vendor SDK providers for STN/OBDLink and supported commercial interfaces
