@@ -31,6 +31,11 @@ object ScanReportBuilder {
             appendLine("${t.vehicle}: $vehicle")
             appendLine("${t.adapter}: ${session.adapterName ?: t.unknown}")
             appendLine("${t.protocol}: ${session.protocolName ?: t.unknown}")
+            appendLine("Supported standard PIDs: ${session.supportedPids.size}")
+            session.readiness?.let { readiness ->
+                appendLine("MIL: ${if (readiness.malfunctionIndicatorOn) "ON" else "OFF"}")
+                appendLine("Stored DTC count reported by monitor: ${readiness.storedDtcCount}")
+            }
             appendLine()
             appendLine(t.faultCodes)
             if (session.dtcs.isEmpty()) appendLine(t.noFaults)
