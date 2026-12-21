@@ -25,12 +25,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.ameer.diagnostics.i18n.LanguageCatalog
+import com.ameer.diagnostics.catalog.DiagnosticKnowledgeStore
+import com.ameer.diagnostics.catalog.DiagnosticPackArchive
 import com.ameer.diagnostics.obd.*
 import com.ameer.diagnostics.report.ScanReportBuilder
 import com.ameer.diagnostics.report.ScanReportStore
 import com.ameer.diagnostics.vehicle.IranianVehicleCatalog
 import com.ameer.diagnostics.vehicle.IranianVehicleModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
 
@@ -50,6 +54,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
     val scope = rememberCoroutineScope()
     val adapter = remember { (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter }
     val store = remember { ScanReportStore(File(context.filesDir, "scan-reports")) }
+    val knowledgeStore = remember { DiagnosticKnowledgeStore() }
+    val packArchive = remember { DiagnosticPackArchive(File(context.filesDir, "diagnostic-packs"), knowledgeStore) }
     var lang by remember { mutableStateOf(LanguageCatalog.normalize(initialLanguage)) }
     var langMenu by remember { mutableStateOf(false) }
     var hasPermission by remember { mutableStateOf(Build.VERSION.SDK_INT < 31 || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED) }
@@ -63,6 +69,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
     var session by remember { mutableStateOf<ScanSession?>(null) }
     var reports by remember { mutableStateOf(store.list()) }
     var reportPreview by remember { mutableStateOf<String?>(null) }
+    var installedPacks by remember { mutableStateOf(packArchive.installed()) }
+    var packStatus by remember { mutableStateOf("") }
     var make by remember { mutableStateOf("") }
     var model by remember { mutableStateOf("") }
     var modelSearch by remember { mutableStateOf("") }
@@ -81,7 +89,29 @@ private fun DiagnosticsApp(initialLanguage: String) {
         hasPermission = granted
         if (granted) refreshDevices() else connection = label(lang, "permissionDenied")
     }
-    LaunchedEffect(Unit) { if (hasPermission) refreshDevices(); reports = store.list() }
+    val packPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val imported = runCatching {
+                val json = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: error("Could not read selected diagnostic pack")
+                }
+                packArchive.import(json)
+            }.getOrElse { com.ameer.diagnostics.catalog.PackArchiveImportResult(false, errors = listOf(it.message ?: "import_failed")) }
+            installedPacks = packArchive.installed()
+            packStatus = if (imported.accepted) {
+                "Installed " + imported.metadata?.displayName + " v" + imported.metadata?.version
+            } else {
+                "Pack rejected: " + imported.errors.joinToString()
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (hasPermission) refreshDevices()
+        reports = store.list()
+        packArchive.restore()
+        installedPacks = packArchive.installed()
+    }
 
     fun connect(device: BluetoothDevice) {
         scope.launch {
@@ -224,7 +254,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                                 Text(label(lang, "dtcs") + " (" + s.dtcs.size + ")", fontWeight = FontWeight.Bold)
                                 if (s.dtcs.isEmpty()) Text(label(lang, "noCodes"))
                                 s.dtcs.forEach { dtc ->
-                                    val k = com.ameer.diagnostics.catalog.DiagnosticKnowledgeResolver.resolve(dtc.code, lang, null, s.vehicle.make, s.vehicle.model, s.vehicle.modelYear, s.vehicle.engine)
+                                    val k = com.ameer.diagnostics.catalog.DiagnosticKnowledgeResolver.resolve(dtc.code, lang, knowledgeStore, s.vehicle.make, s.vehicle.model, s.vehicle.modelYear, s.vehicle.engine)
                                     Text(dtc.code + " · " + dtc.status, fontWeight = FontWeight.SemiBold)
                                     Text(k.title)
                                     Text(k.explanation, style = MaterialTheme.typography.bodySmall)
@@ -243,6 +273,31 @@ private fun DiagnosticsApp(initialLanguage: String) {
                                     }
                                     context.startActivity(Intent.createChooser(send, label(lang, "shareReport")))
                                 }) { Text(label(lang, "shareReport")) }
+                            }
+                        }
+                    }
+
+                    Text(label(lang, "knowledgePacks"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Card {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(label(lang, "packIntegrity"), style = MaterialTheme.typography.bodySmall)
+                            Button(onClick = { packPicker.launch(arrayOf("application/json", "text/plain")) }) {
+                                Text(label(lang, "importPack"))
+                            }
+                            if (packStatus.isNotBlank()) Text(packStatus, style = MaterialTheme.typography.bodySmall)
+                            if (installedPacks.isEmpty()) Text(label(lang, "noPacks"))
+                            installedPacks.forEach { pack ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(pack.displayName, fontWeight = FontWeight.SemiBold)
+                                        Text(pack.publisher + " · v" + pack.version, style = MaterialTheme.typography.labelSmall)
+                                        Text(pack.sourceLicense, style = MaterialTheme.typography.labelSmall)
+                                    }
+                                    TextButton(onClick = {
+                                        packArchive.remove(pack.packId)
+                                        installedPacks = packArchive.installed()
+                                    }) { Text(label(lang, "delete")) }
+                                }
                             }
                         }
                     }
@@ -287,7 +342,7 @@ private fun label(lang: String, key: String): String {
         "start" to "ابدأ الفحص", "working" to "جارٍ العمل...", "connectFirst" to "اتصل بقطعة فحص ELM327 أولاً.",
         "scanning" to "الفحص جارٍ. أبقِ السيارة متوقفة وبوضع آمن.", "complete" to "اكتمل الفحص", "failed" to "تعذر إكمال الفحص",
         "results" to "نتائج الفحص", "dtcs" to "رموز الأعطال", "noCodes" to "لم تُستلم رموز أعطال من السيارة.", "live" to "البيانات الحية",
-        "warnings" to "ملاحظات الفحص", "reports" to "التقارير المحفوظة", "noReports" to "لا توجد تقارير محفوظة بعد.",
+        "warnings" to "ملاحظات الفحص", "knowledgePacks" to "حزم قاعدة الأعطال", "packIntegrity" to "التحقق من SHA-256 يفحص سلامة الملف فقط ولا يثبت هوية الناشر.", "importPack" to "استيراد حزمة تشخيص JSON", "noPacks" to "لا توجد حزم إضافية مثبتة.", "reports" to "التقارير المحفوظة", "noReports" to "لا توجد تقارير محفوظة بعد.",
         "open" to "فتح", "share" to "مشاركة", "delete" to "حذف", "shareReport" to "مشاركة تقرير الفحص", "close" to "إغلاق"
     )
     val en = mapOf(
@@ -301,7 +356,7 @@ private fun label(lang: String, key: String): String {
         "start" to "Start scan", "working" to "Working...", "connectFirst" to "Connect an ELM327 adapter first.",
         "scanning" to "Scan running. Keep the vehicle safely stationary.", "complete" to "Scan complete", "failed" to "Scan failed",
         "results" to "Scan results", "dtcs" to "Trouble codes", "noCodes" to "No trouble codes received from the vehicle.", "live" to "Live data",
-        "warnings" to "Scan notes", "reports" to "Saved reports", "noReports" to "No saved reports yet.",
+        "warnings" to "Scan notes", "knowledgePacks" to "Diagnostic knowledge packs", "packIntegrity" to "SHA-256 checks file integrity only; publisher identity is not authenticated.", "importPack" to "Import diagnostic JSON pack", "noPacks" to "No additional packs installed.", "reports" to "Saved reports", "noReports" to "No saved reports yet.",
         "open" to "Open", "share" to "Share", "delete" to "Delete", "shareReport" to "Share scan report", "close" to "Close"
     )
     val translations = when (lang) {
