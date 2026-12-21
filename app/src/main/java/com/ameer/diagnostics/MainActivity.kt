@@ -251,6 +251,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                         Text(label(lang, "results"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Card {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text("VIN: " + (s.vehicle.vin ?: label(lang, "unknown")), style = MaterialTheme.typography.bodySmall)
                                 Text(label(lang, "dtcs") + " (" + s.dtcs.size + ")", fontWeight = FontWeight.Bold)
                                 if (s.dtcs.isEmpty()) Text(label(lang, "noCodes"))
                                 s.dtcs.forEach { dtc ->
