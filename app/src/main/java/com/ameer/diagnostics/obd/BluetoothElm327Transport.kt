@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothSocket
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
@@ -69,20 +70,20 @@ class BluetoothElm327Transport(
     override suspend fun readResponse(timeoutMs: Long): String = withContext(Dispatchers.IO) {
         val active = socket?.takeIf { isConnected } ?: error("VCI is not connected")
         require(timeoutMs in 100L..15_000L)
-        active.soTimeout = timeoutMs.toInt()
         val output = StringBuilder()
         val buffer = ByteArray(256)
+        val input = active.inputStream
         val started = System.nanoTime()
         while ((System.nanoTime() - started) / 1_000_000 < timeoutMs) {
-            val count = try {
-                active.inputStream.read(buffer)
-            } catch (e: java.net.SocketTimeoutException) {
-                break
+            val available = input.available()
+            if (available > 0) {
+                val count = input.read(buffer, 0, minOf(buffer.size, available))
+                if (count < 0) break
+                output.append(String(buffer, 0, count, Charsets.US_ASCII))
+                if (output.contains(">")) break
+            } else {
+                delay(10)
             }
-            if (count < 0) break
-            val chunk = String(buffer, 0, count, Charsets.US_ASCII)
-            output.append(chunk)
-            if (output.contains(">")) break
         }
         output.toString().trim()
     }
