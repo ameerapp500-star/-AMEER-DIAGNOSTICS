@@ -1,5 +1,6 @@
 package com.ameer.diagnostics.report
 
+import com.ameer.diagnostics.catalog.DiagnosticKnowledgeResolver
 import com.ameer.diagnostics.i18n.LanguageCatalog
 import com.ameer.diagnostics.obd.ScanSession
 import java.text.SimpleDateFormat
@@ -33,7 +34,15 @@ object ScanReportBuilder {
             appendLine()
             appendLine(t.faultCodes)
             if (session.dtcs.isEmpty()) appendLine(t.noFaults)
-            session.dtcs.forEach { appendLine("${it.code} — ${translateStatus(it.status, tag)}") }
+            session.dtcs.forEach { dtc ->
+                val knowledge = DiagnosticKnowledgeResolver.resolve(dtc.code, tag)
+                appendLine("${dtc.code} — ${translateStatus(dtc.status, tag)} — ${knowledge.title}")
+                if (knowledge.resolution != com.ameer.diagnostics.catalog.KnowledgeResolution.CODE_ONLY) {
+                    appendLine("  ${knowledge.explanation}")
+                } else {
+                    appendLine("  ${t.notes}: ${knowledge.explanation}")
+                }
+            }
             appendLine()
             appendLine(t.liveData)
             session.liveValues.forEach {
