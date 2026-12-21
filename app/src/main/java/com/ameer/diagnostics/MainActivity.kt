@@ -14,11 +14,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -196,10 +199,36 @@ private fun DiagnosticsApp(initialLanguage: String) {
         }
     }
 
-    MaterialTheme {
+    val ink = Color(0xFF172B35)
+    val muted = Color(0xFF667982)
+    val teal = Color(0xFF176B63)
+    val canvas = Color(0xFFF3F6F5)
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = teal, onPrimary = Color.White,
+            primaryContainer = Color(0xFFDCEFEA), onPrimaryContainer = Color(0xFF123E39),
+            secondary = Color(0xFFB77936), onSecondary = Color.White,
+            secondaryContainer = Color(0xFFFFEBD5), onSecondaryContainer = Color(0xFF4D2C0C),
+            background = canvas, onBackground = ink,
+            surface = Color.White, onSurface = ink,
+            surfaceVariant = Color(0xFFE8EFED), onSurfaceVariant = muted,
+            outline = Color(0xFFD5E0DD)
+        ),
+        shapes = Shapes(
+            extraSmall = RoundedCornerShape(8.dp),
+            small = RoundedCornerShape(12.dp),
+            medium = RoundedCornerShape(18.dp),
+            large = RoundedCornerShape(24.dp),
+            extraLarge = RoundedCornerShape(30.dp)
+        )
+    ) {
         CompositionLocalProvider(LocalLayoutDirection provides if (LanguageCatalog.language(lang).isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-            Scaffold(topBar = {
-                TopAppBar(title = { Column { Text("AMEER DIAGNOSTICS", fontWeight = FontWeight.Bold); Text(LanguageCatalog.strings(lang).appSubtitle, style = MaterialTheme.typography.labelMedium) } },
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White, titleContentColor = ink),
+                    title = { Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { Text("AMEER DIAGNOSTICS", fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, letterSpacing = 1.sp); Text(LanguageCatalog.strings(lang).appSubtitle, style = MaterialTheme.typography.labelSmall, color = muted) } },
                     actions = {
                         TextButton(onClick = { langMenu = true }) { Text(LanguageCatalog.language(lang).nativeName) }
                         DropdownMenu(expanded = langMenu, onDismissRequest = { langMenu = false }) {
@@ -212,14 +241,33 @@ private fun DiagnosticsApp(initialLanguage: String) {
                         }
                     })
             }) { padding ->
-                Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-                        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF173D3B)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("AMEER", color = Color(0xFFB8D9CE), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                            Text(label(lang, "obdScan"), color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text(label(lang, "scope"), color = Color(0xFFD8E8E3), style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Surface(color = if (transport?.isConnected == true) Color(0xFFBCE8D3) else Color(0xFFFFE1C2), shape = RoundedCornerShape(50)) {
+                                    Text(if (transport?.isConnected == true) label(lang, "connected") else label(lang, "disconnected"),
+                                        Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        color = if (transport?.isConnected == true) Color(0xFF14543C) else Color(0xFF74431B),
+                                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                }
+                                Text(label(lang, "adapter"), color = Color(0xFFB8D0CA), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(label(lang, "adapter"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text(connection)
+                            Text(connection, color = if (transport?.isConnected == true) teal else muted, fontWeight = FontWeight.SemiBold)
                             Text(label(lang, "pairedHelp"), style = MaterialTheme.typography.bodySmall)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(enabled = !busy, onClick = {
+                                Button(enabled = !busy, shape = RoundedCornerShape(12.dp), onClick = {
                                     if (Build.VERSION.SDK_INT >= 31 && !hasPermission) permissionRequest.launch(Manifest.permission.BLUETOOTH_CONNECT)
                                     else refreshDevices()
                                 }) { Text(label(lang, "refresh")) }
@@ -243,30 +291,41 @@ private fun DiagnosticsApp(initialLanguage: String) {
                         }
                     }
 
-                    Text(label(lang, "vehicle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    OutlinedTextField(make, { make = it }, Modifier.fillMaxWidth(), label = { Text(label(lang, "make")) }, singleLine = true)
-                    OutlinedTextField(modelSearch, { modelSearch = it; model = it; catalogChoice = null }, Modifier.fillMaxWidth(), label = { Text(label(lang, "model")) }, singleLine = true)
-                    if (modelSearch.length >= 2) IranianVehicleCatalog.search(modelSearch).take(7).forEach { candidate ->
-                        TextButton(onClick = {
-                            catalogChoice = candidate; make = candidate.makeName; model = candidate.modelName; modelSearch = candidate.modelName
-                        }) { Text(candidate.makeName + " · " + candidate.modelName) }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(year, { year = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), label = { Text(label(lang, "year")) }, singleLine = true)
-                        OutlinedTextField(engine, { engine = it }, Modifier.weight(1f), label = { Text(label(lang, "engine")) }, singleLine = true)
-                    }
-                    OutlinedTextField(vin, { vin = it.uppercase(Locale.ROOT).filter(Char::isLetterOrDigit).take(17) }, Modifier.fillMaxWidth(), label = { Text("VIN") }, singleLine = true)
-                    catalogChoice?.let {
-                        Text(label(lang, "catalogNote") + ": " + it.platformNotes, style = MaterialTheme.typography.bodySmall)
-                        Text(label(lang, "ecu") + ": " + it.knownEcuFamilies.ifEmpty { setOf(label(lang, "unknown")) }.joinToString(), style = MaterialTheme.typography.bodySmall)
+                    Card(elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(label(lang, "vehicle"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(label(lang, "catalogNote"), style = MaterialTheme.typography.bodySmall, color = muted)
+                            OutlinedTextField(make, { make = it }, Modifier.fillMaxWidth(), label = { Text(label(lang, "make")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                            OutlinedTextField(modelSearch, { modelSearch = it; model = it; catalogChoice = null }, Modifier.fillMaxWidth(), label = { Text(label(lang, "model")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                            if (modelSearch.length >= 2) IranianVehicleCatalog.search(modelSearch).take(7).forEach { candidate ->
+                                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                    TextButton(onClick = {
+                                        catalogChoice = candidate; make = candidate.makeName; model = candidate.modelName; modelSearch = candidate.modelName
+                                    }) { Text(candidate.makeName + " · " + candidate.modelName, color = teal) }
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                OutlinedTextField(year, { year = it.filter(Char::isDigit).take(4) }, Modifier.weight(1f), label = { Text(label(lang, "year")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                                OutlinedTextField(engine, { engine = it }, Modifier.weight(1f), label = { Text(label(lang, "engine")) }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                            }
+                            OutlinedTextField(vin, { vin = it.uppercase(Locale.ROOT).filter(Char::isLetterOrDigit).take(17) }, Modifier.fillMaxWidth(), label = { Text("VIN") }, singleLine = true, shape = RoundedCornerShape(14.dp))
+                            catalogChoice?.let {
+                                Text(label(lang, "ecu") + ": " + it.knownEcuFamilies.ifEmpty { setOf(label(lang, "unknown")) }.joinToString(), style = MaterialTheme.typography.bodySmall, color = muted)
+                            }
+                        }
                     }
 
                     Card {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(label(lang, "obdScan"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text(label(lang, "scope"), style = MaterialTheme.typography.bodySmall)
-                            Button(onClick = { scan() }, enabled = !busy && transport?.isConnected == true, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (busy) label(lang, "working") else label(lang, "start"))
+                            Button(
+                                onClick = { scan() },
+                                enabled = !busy && transport?.isConnected == true,
+                                modifier = Modifier.fillMaxWidth().height(54.dp),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+                                Text(if (busy) label(lang, "working") else label(lang, "start"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             }
                             if (scanStatus.isNotBlank()) Text(scanStatus)
                         }
@@ -274,8 +333,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
 
                     session?.let { s ->
                         Text(label(lang, "results"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Card {
-                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Card(elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                                 Text("VIN: " + (s.vehicle.vin ?: label(lang, "unknown")), style = MaterialTheme.typography.bodySmall)
                                 Text(label(lang, "adapter") + ": " + (s.adapterName ?: label(lang, "unknown")) +
                                     " · " + (s.protocolName ?: label(lang, "unknown")), style = MaterialTheme.typography.bodySmall)
