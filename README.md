@@ -8,7 +8,10 @@
 - واجهة متعددة اللغات: العربية والإنجليزية والكردية والتركية والفارسية والفرنسية والألمانية والإسبانية والروسية والصينية والهندية.
 - اختيار اللغة محفوظ محلياً، مع ضبط اتجاه الواجهة تلقائياً للغات RTL.
 - إنشاء تقارير تشخيصية مترجمة حسب لغة التطبيق للغات المدعومة.
-- واجهة VCI مجردة؛ لا يوجد تعريف اتصال حقيقي مع قطعة فحص حتى الآن.
+- طبقة توافق VCI قائمة على تعريفات قابلة للإضافة، مع سجل مزودات واكتشاف البروتوكول المعلن من الجهاز.
+- جسر موحد يربط تعريفات الشركات بعميل OBD الحالي، مع قائمة سماح تمنع أوامر المسح والبرمجة.
+- مصفوفة استهداف لأجهزة ELM327 Bluetooth/USB/BLE/Wi-Fi وSTN وJ2534 وCAN FD وDoIP وواجهات OEM؛ هذه عائلات مستهدفة وليست أجهزة تم التحقق منها بعد.
+- لا يوجد حتى الآن تعريف Bluetooth/USB/BLE/Wi-Fi فعلي مدمج، ولا اختبار على سيارة حقيقية.
 - أوامر OBD-II المسموح بها في النواة الحالية للقراءة فقط.
 - تحليل بعض بيانات المحرك القياسية، رموز الأعطال، حالة الجاهزية وبيانات Freeze Frame.
 - دعم إعادة تجميع ISO-TP من إطارات CAN المسجلة/المقدمة للنواة، وليس من ناقل CAN حي.
@@ -19,7 +22,9 @@
 - Android app: Kotlin + Jetpack Compose.
 - Diagnostic domain: vehicle identity, DTC, PID, scan session and report models.
 - Protocol layer: OBD-II request boundary, standardized response parsers and ISO-TP offline reassembly.
-- Transport layer: vendor-independent VCI interface. Bluetooth/USB/Wi-Fi drivers require a selected adapter and documented SDK/API.
+- Transport layer: vendor-independent VCI interface, capability handshake, driver-provider registry and a provider-to-OBD bridge with a strict read-only allowlist.
+- Compatibility strategy: separate transport support (Bluetooth/BLE/USB/Wi-Fi/vendor SDK) from vehicle protocol support (ISO 9141, KWP, CAN, CAN FD, DoIP, J1939) and ECU/module coverage.
+- See `docs/VCI_COMPATIBILITY_MATRIX.md` for targeted adapter families and validation gates.
 - Future extensions: UDS, manufacturer-specific ECU diagnostics and licensed service coverage.
 
 ## Safety boundary
