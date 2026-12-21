@@ -103,7 +103,8 @@ interface VciDriverProvider {
     fun supports(descriptor: VciDescriptor): Boolean
     suspend fun connect(descriptor: VciDescriptor): VciConnectionInfo
     suspend fun disconnect()
-    suspend fun writeReadOnly(payload: ByteArray)
+    /** Sends adapter setup commands or whitelisted read-only OBD requests only. */
+    suspend fun write(payload: ByteArray)
     suspend fun read(timeoutMs: Long): ByteArray
 }
 
