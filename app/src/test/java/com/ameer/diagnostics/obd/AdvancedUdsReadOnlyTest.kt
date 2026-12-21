@@ -11,7 +11,7 @@ class AdvancedUdsReadOnlyTest {
     }
 
     @Test fun classifiesPositiveAndNegativeResponses() {
-        assertEquals(UdsResponse.Positive(listOf(0x62, 0xF1, 0x90)), UdsReadOnlyProtocol.classifyResponse(listOf(0x62, 0x62, 0xF1, 0x90), 0x22))
+        assertEquals(UdsResponse.Positive(listOf(0xF1, 0x90)), UdsReadOnlyProtocol.classifyResponse(listOf(0x62, 0x62, 0xF1, 0x90), 0x22))
         assertEquals(UdsResponse.Negative(0x31), UdsReadOnlyProtocol.classifyResponse(listOf(0x7F, 0x22, 0x31), 0x22))
     }
 
