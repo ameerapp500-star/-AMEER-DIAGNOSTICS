@@ -9,7 +9,11 @@ class ObdResponseParserTest {
     @Test fun parsesSupportedPids() {
         val parsed = ObdResponseParser.parseSupportedPidBlock("41 00 BE 3E B8 13", 0x00)
         assertNotNull(parsed)
-        assertEquals(setOf(0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x15, 0x20), parsed!!.supportedPids)
+        assertEquals(
+            setOf(1, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 17, 19, 20, 21, 28, 31, 32),
+            parsed!!.supportedPids
+        )
+        assertEquals(true, parsed.hasNextBlock)
     }
 
     @Test fun parsesDtcResponse() {
