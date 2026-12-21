@@ -21,7 +21,7 @@
 
 ## Milestone 3 — Application data and reporting
 - [x] Arabic text report builder
-- [ ] Persistent scan history
+- [x] Private local scan-report archive (save/list/read/delete)
 - [ ] PDF export and share flow
 - [ ] Vehicle profile and supported-PID coverage display
 
