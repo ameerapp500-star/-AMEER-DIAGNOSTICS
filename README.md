@@ -57,3 +57,11 @@ Kia Optima 2019 is the first intended test target only. Exact trim, engine, mark
 - Offline searchable catalogue for Iran Khodro (IKCO), SAIPA and Pars Khodro, with Persian/Arabic and Latin aliases. Initial models include Samand, Soren, Dena, Peugeot Pars/405/206/207i, Runna, Arisun, ROA, Pride, Tiba, Saina, Quick, Shahin, Atlas, SAIPA 151, Tondar 90, Sandero and Pars Khodro H-series.
 - Market-year OBD-II expectations are explicitly separate from verified vehicle/adapter support. The published international compliance table lists Iran from model year 2012; this is not proof for every trim or ECU.
 - Known engine/ECU families are source-linked hints only. No blanket ABS/SRS/transmission/body-module support is claimed. See [Iranian vehicle coverage](docs/IRANIAN_VEHICLE_COVERAGE.md).
+
+## Android application workflow
+
+The Android app now includes a working Compose dashboard, vehicle identity entry/search (including Iranian-market models), paired Bluetooth Classic device selection, ELM327 SPP connection/initialization and protocol identification, generic read-only OBD-II scanning, DTC/live-data results, and a private report archive with preview/share/delete actions.
+
+The first concrete transport is **Bluetooth Classic SPP for ELM327-compatible adapters**. Pair the adapter in Android settings before connecting in the app. BLE-only, Wi-Fi, USB, J2534 and proprietary adapters are not implemented by this transport. See [Android test guide](docs/ANDROID_TEST_GUIDE.md).
+
+The app does not fabricate scan results. Without a connected adapter it cannot communicate with the vehicle. No physical adapter or vehicle has validated this transport yet; treat it as an implementation awaiting hardware verification. Generic OBD-II scans cover standardized powertrain/emissions data only, not enhanced ABS/SRS/transmission/body modules.
