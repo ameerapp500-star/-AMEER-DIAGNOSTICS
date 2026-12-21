@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -163,6 +164,9 @@ private fun DiagnosticsApp(initialLanguage: String) {
                                     if (Build.VERSION.SDK_INT >= 31 && !hasPermission) permissionRequest.launch(Manifest.permission.BLUETOOTH_CONNECT)
                                     else refreshDevices()
                                 }) { Text(label(lang, "refresh")) }
+                                OutlinedButton(onClick = {
+                                    runCatching { context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                                }) { Text(label(lang, "bluetoothSettings")) }
                                 if (transport?.isConnected == true) OutlinedButton(enabled = !busy, onClick = { disconnect() }) { Text(label(lang, "disconnect")) }
                             }
                             if (devices.isEmpty()) Text(label(lang, "noDevices"), style = MaterialTheme.typography.bodySmall)
@@ -271,7 +275,7 @@ private fun label(lang: String, key: String): String {
     val ar = mapOf(
         "disconnected" to "غير متصل", "permissionDenied" to "لم يتم منح إذن البلوتوث", "connecting" to "جارٍ الاتصال...", "connected" to "متصل",
         "adapter" to "حالة جهاز الفحص", "pairedHelp" to "يعرض الأجهزة المقترنة مسبقاً من إعدادات الهاتف. لا يبحث عن أجهزة قريبة.",
-        "refresh" to "تحديث الأجهزة", "disconnect" to "قطع الاتصال", "noDevices" to "لا توجد أجهزة مقترنة. اقترن بقطعة ELM327 من إعدادات الهاتف أولاً.",
+        "refresh" to "تحديث الأجهزة", "bluetoothSettings" to "إعدادات البلوتوث", "disconnect" to "قطع الاتصال", "noDevices" to "لا توجد أجهزة مقترنة. اقترن بقطعة ELM327 من إعدادات الهاتف أولاً.",
         "unnamed" to "جهاز Bluetooth", "active" to "متصل", "connect" to "اتصال", "vehicle" to "معلومات السيارة", "make" to "الشركة المصنعة",
         "model" to "ابحث عن الموديل أو اكتبه", "year" to "سنة الصنع", "engine" to "المحرك", "catalogNote" to "ملاحظة الكتالوج وليست إثبات توافق",
         "ecu" to "عائلات ECU المرجعية", "unknown" to "غير متحقق", "obdScan" to "فحص OBD-II للمحرك",
@@ -285,7 +289,7 @@ private fun label(lang: String, key: String): String {
     val en = mapOf(
         "disconnected" to "Not connected", "permissionDenied" to "Bluetooth permission denied", "connecting" to "Connecting...", "connected" to "Connected",
         "adapter" to "Adapter status", "pairedHelp" to "Shows devices already paired in Android settings. Nearby discovery is not used.",
-        "refresh" to "Refresh devices", "disconnect" to "Disconnect", "noDevices" to "No paired devices. Pair your ELM327 in Android settings first.",
+        "refresh" to "Refresh devices", "bluetoothSettings" to "Bluetooth settings", "disconnect" to "Disconnect", "noDevices" to "No paired devices. Pair your ELM327 in Android settings first.",
         "unnamed" to "Bluetooth device", "active" to "Connected", "connect" to "Connect", "vehicle" to "Vehicle details", "make" to "Manufacturer",
         "model" to "Search or enter model", "year" to "Model year", "engine" to "Engine", "catalogNote" to "Catalogue note, not proof of compatibility",
         "ecu" to "Referenced ECU families", "unknown" to "Not verified", "obdScan" to "Generic OBD-II powertrain scan",
