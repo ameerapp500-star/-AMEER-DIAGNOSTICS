@@ -57,7 +57,7 @@ class BluetoothElm327Transport(
 
     override suspend fun write(command: String) = withContext(Dispatchers.IO) {
         val active = socket?.takeIf { isConnected } ?: error("VCI is not connected")
-        require(command.matches(Regex("(?i)^(AT(Z|E0|L0|S0|H0|SP0|DPN|DP)|0[12379A][0-9A-F]{0,2}|02[0-9A-F]{4})$"))) {
+        require(Elm327CommandPolicy.isAllowed(command)) {
             "Command rejected by read-only ELM transport allowlist"
         }
         active.outputStream.write((command.uppercase() + "\r").toByteArray(Charsets.US_ASCII))
