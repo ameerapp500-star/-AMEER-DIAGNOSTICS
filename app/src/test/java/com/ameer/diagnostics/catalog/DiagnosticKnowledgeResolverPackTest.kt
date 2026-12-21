@@ -21,6 +21,6 @@ class DiagnosticKnowledgeResolverPackTest {
   store.install(DiagnosticPack(DiagnosticPackMetadata("test.pack",1,"Test","Publisher",null,"test",null),
    listOf(item(KnowledgeKind.MANUFACTURER,"Kia","Optima")),"d".repeat(64)))
   val resolved=DiagnosticKnowledgeResolver.resolve("P0300","en",store,"Hyundai","Sonata",2019,null)
-  assertEquals(KnowledgeResolution.CODE_ONLY,resolved.resolution)
+  assertEquals(KnowledgeResolution.LOCALIZED_GENERIC,resolved.resolution)
  }
 }
