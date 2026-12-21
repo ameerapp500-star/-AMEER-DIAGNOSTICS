@@ -4,7 +4,7 @@
 Each JSON envelope contains `content` (the exact UTF-8 JSON string) and `sha256` (SHA-256 of that exact string). A checksum detects corruption only; it is not a publisher signature or authenticity proof. Production downloads must additionally verify a detached Ed25519 signature against a trusted publisher key.
 
 ## Metadata and records
-Metadata requires packId, positive version, displayName, publisher and sourceLicense. Optional sourceUrl must use HTTPS. Each record requires a valid DTC code, sourceName, English fallback title and explanation. Localized fields are keyed by BCP-47 language tags. OEM and service-bulletin records require manufacturer identity. Optional applicability includes models, modelYears and engineCodes.
+Metadata requires packId, positive version, displayName, publisher and sourceLicense. Optional sourceUrl must use HTTPS. Each record requires a valid DTC code, sourceName, English fallback title and explanation. Localized fields are keyed by BCP-47 language tags. An optional `_reviewed` array inside each localized text object lists language tags that have passed human automotive-language review; all other supplied translations are marked DRAFT and English fallback is explicitly marked ENGLISH_FALLBACK. OEM and service-bulletin records require manufacturer identity. Optional applicability includes models, modelYears and engineCodes.
 
 Example record shape (placeholder only; not a real OEM code):
 ```json
