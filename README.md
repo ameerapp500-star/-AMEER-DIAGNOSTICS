@@ -51,3 +51,9 @@ Kia Optima 2019 is the first intended test target only. Exact trim, engine, mark
 
 - ربط محرك التقارير بقاعدة الحزم الاختيارية: يعطي الأولوية لبيانات OEM المطابقة للشركة والطراز والسنة والمحرك، ثم يرجع إلى البيانات العامة؛ لا يعرض سجل شركة أخرى عند عدم تطابق المركبة.
 - حماية تحميل الحزم بحد أقصى لحجم الملف وعدد السجلات، ورفض الروابط غير الآمنة أو سجلات SAE العامة المنسوبة خطأً إلى شركة.
+
+## Iranian vehicle directory
+
+- Offline searchable catalogue for Iran Khodro (IKCO), SAIPA and Pars Khodro, with Persian/Arabic and Latin aliases. Initial models include Samand, Soren, Dena, Peugeot Pars/405/206/207i, Runna, Arisun, ROA, Pride, Tiba, Saina, Quick, Shahin, Atlas, SAIPA 151, Tondar 90, Sandero and Pars Khodro H-series.
+- Market-year OBD-II expectations are explicitly separate from verified vehicle/adapter support. The published international compliance table lists Iran from model year 2012; this is not proof for every trim or ECU.
+- Known engine/ECU families are source-linked hints only. No blanket ABS/SRS/transmission/body-module support is claimed. See [Iranian vehicle coverage](docs/IRANIAN_VEHICLE_COVERAGE.md).
