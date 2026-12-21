@@ -21,7 +21,7 @@ object DiagnosticKnowledgeResolver {
   if(localized!=null) return ResolvedDtcKnowledge(
    localized.code,localized.title.resolve(languageTag),localized.explanation.resolve(languageTag),
    localized.safetyNote.resolve(languageTag),localized.sourceName,KnowledgeResolution.LOCALIZED_GENERIC,
-   listOf(localized.title.quality(languageTag),localized.explanation.quality(languageTag)).minBy { it.ordinal }
+   listOf(localized.title.quality(languageTag),localized.explanation.quality(languageTag)).maxBy { it.ordinal }
   )
   val legacy=DtcCatalog.find(code)
   if(legacy!=null && languageTag.substringBefore('-').equals("ar",true)) return ResolvedDtcKnowledge(
