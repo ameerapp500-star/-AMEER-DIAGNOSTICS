@@ -142,7 +142,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                     next.connect()
                     val client = Elm327Client(next)
                     val handshake = client.initialize()
-                    if (handshake.any { it.contains("?", true) || it.contains("ERROR", true) }) {
+                    if (handshake.any { it.isBlank() || it.contains("?", true) || it.contains("ERROR", true) }) {
                         error("The paired device did not accept ELM327 initialization commands")
                     }
                     val protocol = client.detectProtocol()?.displayName
