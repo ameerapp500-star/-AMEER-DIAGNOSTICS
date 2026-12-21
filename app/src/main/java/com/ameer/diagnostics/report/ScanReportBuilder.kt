@@ -37,6 +37,9 @@ object ScanReportBuilder {
             session.dtcs.forEach { dtc ->
                 val knowledge = DiagnosticKnowledgeResolver.resolve(dtc.code, tag)
                 appendLine("${dtc.code} — ${translateStatus(dtc.status, tag)} — ${knowledge.title}")
+                if (knowledge.translationQuality != com.ameer.diagnostics.catalog.TranslationQuality.REVIEWED) {
+                    appendLine("  Translation quality: ${knowledge.translationQuality.name}")
+                }
                 if (knowledge.resolution != com.ameer.diagnostics.catalog.KnowledgeResolution.CODE_ONLY) {
                     appendLine("  ${knowledge.explanation}")
                 } else {
