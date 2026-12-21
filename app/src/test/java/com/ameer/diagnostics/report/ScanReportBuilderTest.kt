@@ -35,6 +35,9 @@ class ScanReportBuilderTest {
         assertTrue(chinese.contains("车辆诊断报告"))
         assertTrue(chinese.contains("发动机转速"))
         assertTrue(chinese.contains("已存储"))
+        val hindi = ScanReportBuilder.toText(sampleSession(), "hi")
+        assertTrue(hindi.contains("वाहन निदान रिपोर्ट"))
+        assertTrue(hindi.contains("इंजन RPM"))
     }
 
     @Test fun unsupportedReportLanguageFallsBackToEnglish() {
