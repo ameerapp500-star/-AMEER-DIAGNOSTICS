@@ -24,6 +24,13 @@ class Elm327Client(private val transport: VCITransport) {
         return transport.readResponse()
     }
 
+    /** Reads the adapter's negotiated protocol; null means the adapter did not provide a parseable value. */
+    suspend fun detectProtocol(): Elm327ProtocolInfo? {
+        check(transport.isConnected) { "VCI is not connected" }
+        transport.write("ATDPN")
+        return Elm327ProtocolParser.parseProtocolNumber(transport.readResponse())
+    }
+
     suspend fun readSupportedPids(): String = requestReadOnly(0x01, 0x00)
     suspend fun readStoredDtc(): String = requestReadOnly(0x03)
     suspend fun readPendingDtc(): String = requestReadOnly(0x07)
