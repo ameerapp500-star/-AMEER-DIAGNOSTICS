@@ -65,3 +65,5 @@ The Android app now includes a working Compose dashboard, vehicle identity entry
 The first concrete transport is **Bluetooth Classic SPP for ELM327-compatible adapters**. Pair the adapter in Android settings before connecting in the app. BLE-only, Wi-Fi, USB, J2534 and proprietary adapters are not implemented by this transport. See [Android test guide](docs/ANDROID_TEST_GUIDE.md).
 
 The app does not fabricate scan results. Without a connected adapter it cannot communicate with the vehicle. No physical adapter or vehicle has validated this transport yet; treat it as an implementation awaiting hardware verification. Generic OBD-II scans cover standardized powertrain/emissions data only, not enhanced ABS/SRS/transmission/body modules.
+
+- Diagnostic knowledge packs can now be imported from a user-selected JSON file, validated with the existing schema/checksum rules, stored in app-private storage, restored on launch, listed and removed from the app. The app warns that SHA-256 is integrity checking only; publisher signatures are not yet implemented.
