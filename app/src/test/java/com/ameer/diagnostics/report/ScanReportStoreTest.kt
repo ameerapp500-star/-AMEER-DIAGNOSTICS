@@ -51,4 +51,18 @@ class ScanReportStoreTest {
             directory.deleteRecursively()
         }
     }
+
+    @Test fun savesReportUsingSelectedLanguage() {
+        val directory = Files.createTempDirectory("ameer-scan-reports").toFile()
+        try {
+            val store = ScanReportStore(directory)
+            store.save(session("scan-fr"), "fr")
+            val report = store.read("scan-fr")!!
+            assertTrue(report.contains("Rapport de diagnostic du véhicule"))
+            assertTrue(report.contains("Codes défaut"))
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
 }
