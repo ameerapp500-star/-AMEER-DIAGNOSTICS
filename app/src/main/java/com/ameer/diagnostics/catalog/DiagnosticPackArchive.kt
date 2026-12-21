@@ -37,7 +37,7 @@ class DiagnosticPackArchive(
     }
 
     @Synchronized
-    fun import(envelopeJson: String): PackArchiveImportResult {
+    fun importEnvelope(envelopeJson: String): PackArchiveImportResult {
         val parsed = DiagnosticPackReader.read(envelopeJson)
         val pack = parsed.pack ?: return PackArchiveImportResult(false, errors = parsed.errors)
         if (!parsed.accepted) return PackArchiveImportResult(false, errors = parsed.errors)
