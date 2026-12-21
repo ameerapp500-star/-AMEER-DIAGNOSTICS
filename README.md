@@ -13,7 +13,8 @@
 - مصفوفة استهداف لأجهزة ELM327 Bluetooth/USB/BLE/Wi-Fi وSTN وJ2534 وCAN FD وDoIP وواجهات OEM؛ هذه عائلات مستهدفة وليست أجهزة تم التحقق منها بعد.
 - لا يوجد حتى الآن تعريف Bluetooth/USB/BLE/Wi-Fi فعلي مدمج، ولا اختبار على سيارة حقيقية.
 - أوامر OBD-II المسموح بها في النواة الحالية للقراءة فقط.
-- تحليل بعض بيانات المحرك القياسية، رموز الأعطال، حالة الجاهزية وبيانات Freeze Frame.
+- منسق فحص OBD-II للقراءة فقط: تفاوض البروتوكول، اجتياز كتل PIDs المعلنة، قراءة القراءات المعروفة، حالة الجاهزية، وأكواد الأعطال المخزنة/المعلقة/الدائمة.
+- طلبات Freeze Frame القياسية Mode 02 للقراءة فقط، مع تصحيح تحليل ترتيب الاستجابة القياسي.
 - دعم إعادة تجميع ISO-TP من إطارات CAN المسجلة/المقدمة للنواة، وليس من ناقل CAN حي.
 - اختبارات وحدات لمنطق التحليل؛ يجب انتظار نجاح GitHub Actions قبل اعتبار البناء والاختبارات متحققين.
 
@@ -21,7 +22,7 @@
 
 - Android app: Kotlin + Jetpack Compose.
 - Diagnostic domain: vehicle identity, DTC, PID, scan session and report models.
-- Protocol layer: OBD-II request boundary, standardized response parsers and ISO-TP offline reassembly.
+- Protocol layer: OBD-II request boundary, generic read-only scan coordinator, supported-PID traversal, readiness/DTC/freeze-frame parsers and ISO-TP offline reassembly.
 - Transport layer: vendor-independent VCI interface, capability handshake, driver-provider registry and a provider-to-OBD bridge with a strict read-only allowlist.
 - Compatibility strategy: separate transport support (Bluetooth/BLE/USB/Wi-Fi/vendor SDK) from vehicle protocol support (ISO 9141, KWP, CAN, CAN FD, DoIP, J1939) and ECU/module coverage.
 - See `docs/VCI_COMPATIBILITY_MATRIX.md` for targeted adapter families and validation gates.
