@@ -67,8 +67,9 @@ class GenericObdScanCoordinator(private val client: Elm327Client) {
             if (response != null) dtcs += ObdResponseParser.parseDtcResponse(response, mode, status)
         }
 
-        val detectedVin = safeRead("VIN", warnings) { client.readVin() }
-            ?.let(ObdResponseParser::parseVinReassembled)
+        val detectedVin = if (vehicle.vin.isNullOrBlank()) {
+            safeRead("VIN", warnings) { client.readVin() }?.let(ObdResponseParser::parseVinReassembled)
+        } else null
         val resolvedVehicle = if (vehicle.vin.isNullOrBlank() && detectedVin != null) {
             vehicle.copy(vin = detectedVin)
         } else vehicle
