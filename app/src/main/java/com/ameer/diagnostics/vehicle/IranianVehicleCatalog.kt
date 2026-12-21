@@ -48,7 +48,7 @@ object IranianVehicleCatalog {
             setOf("TU3", "TU5"), setOf("Bosch ME7.4.4", "Bosch ME7.4.5"),
             listOf("https://cargeek.live/docs/EMS_Explained.pdf")),
         model("ikco", "Iran Khodro", "Peugeot 207i", setOf("پژو ۲۰۷", "207i", "207i Sedan"),
-            "Iranian-market 207i; do not assume equivalence with every export 207."),
+            "Iranian-market 207i; do not assume equivalence with every export 207.",
             setOf("TU5", "TU5P"), emptySet()),
         model("ikco", "Iran Khodro", "Runna", setOf("رانا", "Runna Plus", "رانا پلاس"),
             "IKCO compact sedan; variant-specific diagnostic data required.",
