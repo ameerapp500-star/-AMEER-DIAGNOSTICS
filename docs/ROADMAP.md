@@ -29,6 +29,13 @@
 - [ ] Vehicle profile and supported-PID coverage display
 
 ## Milestone 4 — Real VCI integration
+- [x] Capability-based VCI descriptor, transport/protocol/module model and driver-provider registry
+- [x] Provider-to-OBD transport bridge with strict read-only command allowlist
+- [x] Generic OBD-II capability profile that does not claim enhanced ECU coverage
+- [x] ELM protocol-number detection and common adapter-response classification
+- [ ] Implement and validate actual Bluetooth Classic / BLE / USB Host / Wi-Fi drivers
+- [ ] Add vendor SDK providers for STN/OBDLink and supported commercial interfaces
+- [ ] Validate exact adapter models and firmware against real vehicles
 - [ ] Select a VCI with documented Android SDK/API and supported protocol list
 - [ ] Implement adapter-specific Bluetooth/USB/Wi-Fi transport
 - [ ] Connection lifecycle, timeouts, retries and cancellation
