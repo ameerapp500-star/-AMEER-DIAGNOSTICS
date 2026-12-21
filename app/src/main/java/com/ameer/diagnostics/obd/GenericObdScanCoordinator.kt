@@ -82,7 +82,9 @@ class GenericObdScanCoordinator(private val client: Elm327Client) {
             protocolName = protocol?.displayName,
             dtcs = dtcs.distinctBy { it.code to it.status },
             liveValues = liveValues.distinctBy { it.pid },
-            warnings = warnings.distinct()
+            warnings = warnings.distinct(),
+            readiness = readiness,
+            supportedPids = supportedPids
         )
         return GenericObdScanResult(session, protocol, supportedPids, readiness)
     }
