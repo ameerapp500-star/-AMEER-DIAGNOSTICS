@@ -18,11 +18,11 @@ class ScanReportStore(private val directory: File) {
         require(directory.isDirectory) { "Report path is not a directory" }
     }
 
-    fun save(session: ScanSession): SavedScanReport {
+    fun save(session: ScanSession, languageTag: String = "ar"): SavedScanReport {
         val id = safeId(session.id)
         val target = File(directory, "$id.txt")
         val temporary = File(directory, "$id.tmp")
-        temporary.writeText(ScanReportBuilder.toArabicText(session), Charsets.UTF_8)
+        temporary.writeText(ScanReportBuilder.toText(session, languageTag), Charsets.UTF_8)
         if (!temporary.renameTo(target)) {
             temporary.copyTo(target, overwrite = true)
             if (!temporary.delete()) temporary.deleteOnExit()
