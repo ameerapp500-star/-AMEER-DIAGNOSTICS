@@ -72,7 +72,7 @@ object VciCompatibility {
             VehicleProtocol.SAE_J1850_VPW
         ),
         modules = setOf(DiagnosticModule.ENGINE),
-        readOnlyObdServices = setOf(0x01, 0x03, 0x07, 0x09, 0x0A)
+        readOnlyObdServices = setOf(0x01, 0x02, 0x03, 0x07, 0x09, 0x0A)
     )
 
     fun moduleAvailability(capabilities: VciCapabilities?): List<ModuleAvailability> =
