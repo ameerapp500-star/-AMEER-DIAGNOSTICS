@@ -15,6 +15,7 @@ object DiagnosticPackReader {
  fun read(envelopeJson:String):PackLoadResult {
   val errors=mutableListOf<String>()
   return try {
+   if(envelopeJson.length>5_500_000) return PackLoadResult(null,listOf("envelope_too_large"),emptyList())
    val envelope=JSONObject(envelopeJson); val content=envelope.optString("content"); val expected=envelope.optString("sha256").lowercase(Locale.ROOT)
    if(content.isBlank()) errors+="content_missing"
    if(!expected.matches(Regex("^[a-f0-9]{64}$"))) errors+="checksum_format_invalid"
@@ -38,6 +39,9 @@ object DiagnosticPackReader {
     val kind=runCatching{KnowledgeKind.valueOf(o.optString("kind","GENERIC_SAE"))}.getOrElse{errors+="record_${n}_kind_invalid";KnowledgeKind.GENERIC_SAE}
     val make=o.optString("manufacturer").takeIf{it.isNotBlank()}
     if(kind!=KnowledgeKind.GENERIC_SAE&&make==null){errors+="record_${n}_manufacturer_missing";continue}
+    if(kind==KnowledgeKind.GENERIC_SAE&&make!=null){errors+="record_${n}_generic_must_not_name_manufacturer";continue}
+    val rawSourceUrl=o.optString("sourceUrl")
+    if(rawSourceUrl.isNotBlank()&&!rawSourceUrl.startsWith("https://")){errors+="record_${n}_source_url_must_be_https";continue}
     val source=o.optString("sourceName").trim()
     if(source.isBlank()){errors+="record_${n}_source_missing";continue}
     val evidence=runCatching{EvidenceLevel.valueOf(o.optString("evidence","UNKNOWN"))}.getOrElse{errors+="record_${n}_evidence_invalid";EvidenceLevel.UNKNOWN}
