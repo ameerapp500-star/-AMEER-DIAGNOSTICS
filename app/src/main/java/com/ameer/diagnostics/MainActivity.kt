@@ -163,7 +163,11 @@ private fun DiagnosticsApp(initialLanguage: String) {
                 )
                 val result = GenericObdScanCoordinator(Elm327Client(active)).scan(identity, adapterName)
                 session = result.session
-                withContext(Dispatchers.IO) { store.save(result.session, lang); reports = store.list() }
+                val updatedReports = withContext(Dispatchers.IO) {
+                    store.save(result.session, lang)
+                    store.list()
+                }
+                reports = updatedReports
                 scanStatus = label(lang, "complete") + ": " + result.session.dtcs.size + " DTC / " + result.session.liveValues.size + " PID"
             }.onFailure { scanStatus = label(lang, "failed") + ": " + (it.message ?: it.javaClass.simpleName) }
             busy = false
