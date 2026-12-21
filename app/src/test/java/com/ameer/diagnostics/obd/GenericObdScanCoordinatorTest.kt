@@ -5,7 +5,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GenericObdScanCoordinatorTest {
-    private class FakeTransport : VCITransport {
+    private class FakeTransport(private val vinResponse: String = "OK>") : VCITransport {
         override var isConnected: Boolean = true
             private set
         private var command = ""
@@ -20,6 +20,7 @@ class GenericObdScanCoordinatorTest {
             "03" -> "43 03 00>"
             "07" -> "47 00 00>"
             "0A" -> "4A 00 00>"
+            "0902" -> vinResponse
             else -> "OK>"
         }
     }
@@ -37,4 +38,12 @@ class GenericObdScanCoordinatorTest {
         assertEquals("Test", result.session.vehicle.make)
         assertTrue(result.session.warnings.isEmpty())
     }
+
+    @Test fun readsVinWhenVehicleDoesNotAlreadyHaveOne() = runBlocking {
+        val vinResponse = "49 02 01 31 48 47 43 4D 38 32 36 33 33 41 30 30 34 33 35 32>"
+        val result = GenericObdScanCoordinator(Elm327Client(FakeTransport(vinResponse)))
+            .scan(vehicle = VehicleIdentity(make = "Honda", model = "Accord"))
+        assertEquals("1HGCM82633A004352", result.session.vehicle.vin)
+    }
+
 }
