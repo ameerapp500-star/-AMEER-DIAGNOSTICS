@@ -96,7 +96,7 @@ private fun DiagnosticsApp(initialLanguage: String) {
                     context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                         ?: error("Could not read selected diagnostic pack")
                 }
-                packArchive.import(json)
+                packArchive.importEnvelope(json)
             }.getOrElse { com.ameer.diagnostics.catalog.PackArchiveImportResult(false, errors = listOf(it.message ?: "import_failed")) }
             installedPacks = packArchive.installed()
             packStatus = if (imported.accepted) {
