@@ -68,6 +68,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
     var busy by remember { mutableStateOf(false) }
     var scanStatus by remember { mutableStateOf("") }
     var session by remember { mutableStateOf<ScanSession?>(null) }
+    var readiness by remember { mutableStateOf<ReadinessStatus?>(null) }
+    var supportedPidCount by remember { mutableStateOf(0) }
     var reports by remember { mutableStateOf(store.list()) }
     var reportPreview by remember { mutableStateOf<String?>(null) }
     var installedPacks by remember { mutableStateOf(packArchive.installed()) }
@@ -181,6 +183,8 @@ private fun DiagnosticsApp(initialLanguage: String) {
                 )
                 val result = GenericObdScanCoordinator(Elm327Client(active)).scan(identity, adapterName)
                 session = result.session
+                readiness = result.readiness
+                supportedPidCount = result.supportedPids.size
                 val updatedReports = withContext(Dispatchers.IO) {
                     store.save(result.session, lang)
                     store.list()
@@ -273,6 +277,13 @@ private fun DiagnosticsApp(initialLanguage: String) {
                         Card {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text("VIN: " + (s.vehicle.vin ?: label(lang, "unknown")), style = MaterialTheme.typography.bodySmall)
+                                Text(label(lang, "adapter") + ": " + (s.adapterName ?: label(lang, "unknown")) +
+                                    " · " + (s.protocolName ?: label(lang, "unknown")), style = MaterialTheme.typography.bodySmall)
+                                Text(label(lang, "supportedPids") + ": " + supportedPidCount, style = MaterialTheme.typography.bodySmall)
+                                readiness?.let { status ->
+                                    Text(label(lang, "readiness") + ": " + (if (status.malfunctionIndicatorOn) label(lang, "milOn") else label(lang, "milOff")) +
+                                        " · " + label(lang, "storedCount") + ": " + status.storedDtcCount, style = MaterialTheme.typography.bodySmall)
+                                }
                                 Text(label(lang, "dtcs") + " (" + s.dtcs.size + ")", fontWeight = FontWeight.Bold)
                                 if (s.dtcs.isEmpty()) Text(label(lang, "noCodes"))
                                 s.dtcs.forEach { dtc ->
@@ -361,7 +372,7 @@ private fun label(lang: String, key: String): String {
         "refresh" to "تحديث الأجهزة", "bluetoothSettings" to "إعدادات البلوتوث", "disconnect" to "قطع الاتصال", "noDevices" to "لا توجد أجهزة مقترنة. اقترن بقطعة ELM327 من إعدادات الهاتف أولاً.",
         "unnamed" to "جهاز Bluetooth", "active" to "متصل", "connect" to "اتصال", "vehicle" to "معلومات السيارة", "make" to "الشركة المصنعة",
         "model" to "ابحث عن الموديل أو اكتبه", "year" to "سنة الصنع", "engine" to "المحرك", "catalogNote" to "ملاحظة الكتالوج وليست إثبات توافق",
-        "ecu" to "عائلات ECU المرجعية", "unknown" to "غير متحقق", "obdScan" to "فحص OBD-II للمحرك",
+        "ecu" to "عائلات ECU المرجعية", "supportedPids" to "PIDs المدعومة", "readiness" to "جاهزية الانبعاثات", "milOn" to "لمبة المحرك مضاءة", "milOff" to "لمبة المحرك مطفأة", "storedCount" to "عدد الأعطال المسجلة", "unknown" to "غير متحقق", "obdScan" to "فحص OBD-II للمحرك",
         "scope" to "قراءة بيانات المحرك القياسية والأكواد المسجلة والمعلقة والدائمة والبيانات الحية المدعومة فقط. لا يشمل الوحدات غير المتحققة.",
         "start" to "ابدأ الفحص", "working" to "جارٍ العمل...", "connectFirst" to "اتصل بقطعة فحص ELM327 أولاً.",
         "scanning" to "الفحص جارٍ. أبقِ السيارة متوقفة وبوضع آمن.", "complete" to "اكتمل الفحص", "failed" to "تعذر إكمال الفحص",
@@ -375,7 +386,7 @@ private fun label(lang: String, key: String): String {
         "refresh" to "Refresh devices", "bluetoothSettings" to "Bluetooth settings", "disconnect" to "Disconnect", "noDevices" to "No paired devices. Pair your ELM327 in Android settings first.",
         "unnamed" to "Bluetooth device", "active" to "Connected", "connect" to "Connect", "vehicle" to "Vehicle details", "make" to "Manufacturer",
         "model" to "Search or enter model", "year" to "Model year", "engine" to "Engine", "catalogNote" to "Catalogue note, not proof of compatibility",
-        "ecu" to "Referenced ECU families", "unknown" to "Not verified", "obdScan" to "Generic OBD-II powertrain scan",
+        "ecu" to "Referenced ECU families", "supportedPids" to "Supported PIDs", "readiness" to "Emissions readiness", "milOn" to "MIL on", "milOff" to "MIL off", "storedCount" to "Stored DTC count", "unknown" to "Not verified", "obdScan" to "Generic OBD-II powertrain scan",
         "scope" to "Reads standardized engine data, stored/pending/permanent codes and supported live PIDs only. Unverified modules are not scanned.",
         "start" to "Start scan", "working" to "Working...", "connectFirst" to "Connect an ELM327 adapter first.",
         "scanning" to "Scan running. Keep the vehicle safely stationary.", "complete" to "Scan complete", "failed" to "Scan failed",
