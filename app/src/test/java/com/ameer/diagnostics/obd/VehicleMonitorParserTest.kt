@@ -13,12 +13,12 @@ class VehicleMonitorParserTest {
     }
 
     @Test fun parsesFreezeFrameRpm() {
-        val value = VehicleMonitorParser.parseFreezeFramePid("42 02 0C 1A F8", 0x0C)
+        val value = VehicleMonitorParser.parseFreezeFramePid("42 0C 00 1A F8", 0x0C)
         assertEquals(1726.0, value!!.value!!.value, 0.001)
     }
 
     @Test fun rejectsWrongModeOrPid() {
         assertNull(VehicleMonitorParser.parseFreezeFramePid("41 02 0C 00 00", 0x0C))
-        assertNull(VehicleMonitorParser.parseFreezeFramePid("42 02 0D 00", 0x0C))
+        assertNull(VehicleMonitorParser.parseFreezeFramePid("42 0D 00 00", 0x0C))
     }
 }
