@@ -29,19 +29,19 @@ class GenericObdScanCoordinator(private val client: Elm327Client) {
 
         val supportedPids = linkedSetOf<Int>()
         var basePid = 0x00
-        repeat(8) {
+        for (blockIndex in 0 until 8) {
             val response = safeRead("supported PID block %02X".format(basePid), warnings) {
                 client.requestReadOnly(0x01, basePid)
-            } ?: return@repeat
+            } ?: break
             val block = runCatching {
                 ObdResponseParser.parseSupportedPidBlock(response, basePid)
             }.getOrNull()
             if (block == null) {
                 warnings += "Could not parse supported PID block %02X".format(basePid)
-                return@repeat
+                break
             }
             supportedPids += block.supportedPids
-            val next = ObdResponseParser.nextSupportedPidBase(block) ?: return@repeat
+            val next = ObdResponseParser.nextSupportedPidBase(block) ?: break
             basePid = next
         }
 
