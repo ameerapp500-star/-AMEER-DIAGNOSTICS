@@ -37,6 +37,8 @@ class GenericObdScanCoordinatorTest {
         assertEquals("010C", result.session.liveValues.single().pid)
         assertEquals("Test", result.session.vehicle.make)
         assertTrue(result.session.warnings.isEmpty())
+        assertNotNull(result.session.readiness)
+        assertTrue(result.session.supportedPids.contains(0x0C))
     }
 
     @Test fun readsVinWhenVehicleDoesNotAlreadyHaveOne() = runBlocking {
