@@ -16,5 +16,7 @@ data class ScanSession(
     val protocolName: String?,
     val dtcs: List<DecodedDtc>,
     val liveValues: List<DecodedValue>,
-    val warnings: List<String>
+    val warnings: List<String>,
+    val readiness: ReadinessStatus? = null,
+    val supportedPids: Set<Int> = emptySet()
 )
