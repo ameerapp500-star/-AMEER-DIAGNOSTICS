@@ -118,6 +118,12 @@ private fun DiagnosticsApp(initialLanguage: String) {
             }
         }
     }
+    DisposableEffect(transport) {
+        val activeTransport = transport
+        onDispose {
+            if (activeTransport != null) scope.launch { runCatching { activeTransport.disconnect() } }
+        }
+    }
     LaunchedEffect(Unit) {
         if (hasPermission) refreshDevices()
         reports = withContext(Dispatchers.IO) { store.list() }
