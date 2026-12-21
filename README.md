@@ -1,22 +1,34 @@
 # AMEER DIAGNOSTICS
 
-منصة أندرويد لتشخيص أعطال السيارات، تبدأ بـ OBD-II وتُبنى بمعمارية قابلة للتوسع إلى UDS وتشخيص وحدات ECU حسب دعم السيارة وواجهة VCI والتراخيص المتاحة.
+منصة أندرويد عربية لتشخيص أعطال السيارات. يبدأ المشروع بنواة OBD-II عامة قابلة للتوسع، مع فصل واضح بين منطق البروتوكول وواجهة الاتصال VCI.
 
-## Project status
-This repository is being initialized. The first milestone is a safe, read-only Android diagnostic foundation.
+## Current development status
+
+- تطبيق Android أولي باستخدام Kotlin وJetpack Compose.
+- واجهة VCI مجردة؛ لا يوجد تعريف اتصال حقيقي مع قطعة فحص حتى الآن.
+- أوامر OBD-II المسموح بها في النواة الحالية للقراءة فقط.
+- تحليل بعض بيانات المحرك القياسية، رموز الأعطال، حالة الجاهزية وبيانات Freeze Frame.
+- دعم إعادة تجميع ISO-TP من إطارات CAN المسجلة/المقدمة للنواة، وليس من ناقل CAN حي.
+- اختبارات وحدات لمنطق التحليل؛ يجب انتظار نجاح GitHub Actions قبل اعتبار البناء والاختبارات متحققين.
 
 ## Architecture
+
 - Android app: Kotlin + Jetpack Compose.
-- Diagnostic domain: vehicle, ECU, DTC, PID, scan session and report models.
-- Protocol layer: OBD-II services and response decoding.
-- Transport layer: vendor-independent VCI interface (Bluetooth/USB/Wi-Fi implementations are adapter-specific).
-- Future extensions: ISO-TP, UDS, manufacturer-specific diagnostics and licensed service functions.
+- Diagnostic domain: vehicle identity, DTC, PID, scan session and report models.
+- Protocol layer: OBD-II request boundary, standardized response parsers and ISO-TP offline reassembly.
+- Transport layer: vendor-independent VCI interface. Bluetooth/USB/Wi-Fi drivers require a selected adapter and documented SDK/API.
+- Future extensions: UDS, manufacturer-specific ECU diagnostics and licensed service coverage.
 
 ## Safety boundary
-The initial release is read-only. It must not clear DTCs, run actuator tests, perform security access, code/adapt modules, or flash ECUs. Such functions require separate safety review, verified vehicle-specific procedures, supported hardware and appropriate authorization.
 
-## Development
-Open the project in a current Android Studio release and sync Gradle. The app is a development foundation, not a validated workshop diagnostic instrument. Real vehicle support must be confirmed with a documented VCI and controlled tests.
+The current protocol scope is read-only. It does not clear DTCs, run actuator tests, perform security access, code/adapt modules, or flash ECUs. Such capabilities remain excluded until independently reviewed and supported by verified vehicle-specific procedures, compatible hardware and authorization.
+
+## Development and validation
+
+Open the project in a current Android Studio release and sync Gradle. GitHub Actions is configured to run unit tests and assemble a debug APK. A successful workflow run and uploaded artifact are required before claiming build success.
+
+The app is a development foundation, not yet a validated workshop diagnostic instrument. Real vehicle support must be confirmed with a documented VCI and controlled tests.
 
 ## First validation vehicle
-Kia Optima 2019 (test target only; exact trim, engine and market configuration must be identified before claiming coverage).
+
+Kia Optima 2019 is the first intended test target only. Exact trim, engine, market configuration and ECU topology must be identified before claiming coverage.
