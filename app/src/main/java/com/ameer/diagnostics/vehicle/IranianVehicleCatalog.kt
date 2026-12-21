@@ -96,9 +96,9 @@ object IranianVehicleCatalog {
         modelName: String,
         aliases: Set<String>,
         notes: String,
-        engines: Set<String> = emptySet(),
-        ecus: Set<String> = emptySet(),
-        sources: List<String> = emptyList()
+        knownEngineFamilies: Set<String> = emptySet(),
+        knownEcuFamilies: Set<String> = emptySet(),
+        evidenceUrls: List<String> = emptyList()
     ) = IranianVehicleModel(
         id = "${makeId}_${modelName.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "_").trim('_')}",
         makeId = makeId,
@@ -106,9 +106,9 @@ object IranianVehicleCatalog {
         modelName = modelName,
         aliases = aliases + modelName,
         platformNotes = notes,
-        knownEngineFamilies = engines,
-        knownEcuFamilies = ecus,
-        evidenceUrls = sources
+        knownEngineFamilies = knownEngineFamilies,
+        knownEcuFamilies = knownEcuFamilies,
+        evidenceUrls = evidenceUrls
     )
 
     fun makes(): List<String> = models.map { it.makeName }.distinct().sorted()
