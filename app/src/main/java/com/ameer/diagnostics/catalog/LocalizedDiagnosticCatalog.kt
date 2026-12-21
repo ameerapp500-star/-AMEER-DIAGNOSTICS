@@ -5,14 +5,29 @@ import java.util.Locale
 enum class KnowledgeKind { GENERIC_SAE, MANUFACTURER, SERVICE_BULLETIN }
 enum class EvidenceLevel { VERIFIED, PUBLISHED_REFERENCE, COMMUNITY, UNKNOWN }
 
-data class LocalizedText(val values: Map<String, String>, val englishFallback: String) {
-    fun resolve(languageTag: String): String {
+enum class TranslationQuality { REVIEWED, DRAFT, ENGLISH_FALLBACK, MISSING }
+
+data class LocalizedText(
+    val values: Map<String, String>,
+    val englishFallback: String,
+    val reviewedLanguages: Set<String> = emptySet()
+) {
+    private fun matchingKey(languageTag: String): String? {
         val locale = Locale.forLanguageTag(languageTag)
-        return listOf(locale.toLanguageTag(), locale.language, "en").distinct()
-            .firstNotNullOfOrNull { key ->
-                values[key]?.takeIf(String::isNotBlank)
-                    ?: values[key.substringBefore('-')]?.takeIf(String::isNotBlank)
-            } ?: englishFallback
+        return listOf(locale.toLanguageTag(), locale.language).distinct().firstNotNullOfOrNull { key ->
+            values[key]?.takeIf(String::isNotBlank)?.let { key }
+                ?: values[key.substringBefore('-')]?.takeIf(String::isNotBlank)?.let { key.substringBefore('-') }
+        }
+    }
+
+    fun resolve(languageTag: String): String =
+        matchingKey(languageTag)?.let { values[it] } ?: values["en"]?.takeIf(String::isNotBlank) ?: englishFallback
+
+    fun quality(languageTag: String): TranslationQuality {
+        val key = matchingKey(languageTag)
+        if (key != null) return if (key in reviewedLanguages) TranslationQuality.REVIEWED else TranslationQuality.DRAFT
+        return if (values["en"].orEmpty().isNotBlank() || englishFallback.isNotBlank())
+            TranslationQuality.ENGLISH_FALLBACK else TranslationQuality.MISSING
     }
 }
 
