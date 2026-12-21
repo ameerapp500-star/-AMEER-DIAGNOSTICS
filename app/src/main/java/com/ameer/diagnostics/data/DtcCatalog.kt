@@ -1,5 +1,7 @@
 package com.ameer.diagnostics.data
 
+import java.util.Locale
+
 data class DtcInfo(
     val code: String,
     val titleAr: String,
