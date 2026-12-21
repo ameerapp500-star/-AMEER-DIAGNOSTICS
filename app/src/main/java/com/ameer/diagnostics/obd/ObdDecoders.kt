@@ -31,8 +31,9 @@ object ObdDecoders {
             val family = when ((a ushr 6) and 0x03) {
                 0 -> 'P'; 1 -> 'C'; 2 -> 'B'; else -> 'U'
             }
-            val digit = (a ushr 4) and 0x03
-            val code = "%c%d%02X%02X".format(family, digit, a and 0x0F, b)
+            val firstDigit = (a ushr 4) and 0x03
+            val secondDigit = a and 0x0F
+            val code = "%c%d%X%02X".format(family, firstDigit, secondDigit, b)
             result += DecodedDtc(code, status)
         }
         return result
