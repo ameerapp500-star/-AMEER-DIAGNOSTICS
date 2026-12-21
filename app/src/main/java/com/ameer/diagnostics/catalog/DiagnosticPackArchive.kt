@@ -41,7 +41,10 @@ class DiagnosticPackArchive(
         val parsed = DiagnosticPackReader.read(envelopeJson)
         val pack = parsed.pack ?: return PackArchiveImportResult(false, errors = parsed.errors)
         if (!parsed.accepted) return PackArchiveImportResult(false, errors = parsed.errors)
-        if (!store.install(pack)) return PackArchiveImportResult(false, errors = listOf("pack_version_not_newer"))
+        val current = store.installedPacks().firstOrNull { it.packId == pack.metadata.packId }
+        if (current != null && pack.metadata.version <= current.version) {
+            return PackArchiveImportResult(false, errors = listOf("pack_version_not_newer"))
+        }
 
         val target = File(directory, pack.metadata.packId + ".json")
         val temporary = File(directory, pack.metadata.packId + ".tmp")
@@ -51,9 +54,11 @@ class DiagnosticPackArchive(
                 temporary.copyTo(target, overwrite = true)
                 if (!temporary.delete()) temporary.deleteOnExit()
             }
+            if (!store.install(pack)) {
+                return PackArchiveImportResult(false, errors = listOf("pack_version_not_newer"))
+            }
             PackArchiveImportResult(true, pack.metadata)
         } catch (error: Exception) {
-            store.remove(pack.metadata.packId)
             runCatching { temporary.delete() }
             PackArchiveImportResult(false, errors = listOf("pack_storage_failed:" + error.javaClass.simpleName))
         }
