@@ -3,6 +3,7 @@ package com.ameer.diagnostics.obd
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothSocket
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -32,6 +33,7 @@ class BluetoothElm327Transport(
             candidate = device.createRfcommSocketToServiceRecord(sppUuid)
             candidate.connect()
         } catch (secureError: Exception) {
+            if (secureError is CancellationException) throw secureError
             runCatching { candidate?.close() }
             candidate = null
             try {
@@ -39,6 +41,7 @@ class BluetoothElm327Transport(
                 candidate.connect()
             } catch (insecureError: Exception) {
                 runCatching { candidate?.close() }
+                if (insecureError is CancellationException) throw insecureError
                 throw IOException(
                     "Could not open Bluetooth SPP. Pair the ELM327 adapter in Android Bluetooth settings first.",
                     insecureError
