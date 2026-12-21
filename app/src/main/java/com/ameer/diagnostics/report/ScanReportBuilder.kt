@@ -89,6 +89,10 @@ object ScanReportBuilder {
             "Коды неисправностей:", "В полученных данных коды неисправностей не найдены.", "Текущие данные:", "Примечания:",
             "Внимание: отчёт является технической справкой и сам по себе не доказывает неисправность детали. Проверьте измерения и процедуры производителя.",
             "Не указано", "Недоступно")
+        "hi" -> ReportWords("वाहन निदान रिपोर्ट", "स्कैन आईडी", "तारीख", "वाहन", "अडैप्टर", "प्रोटोकॉल",
+            "फॉल्ट कोड:", "प्राप्त डेटा में कोई फॉल्ट कोड दर्ज नहीं हुआ।", "लाइव डेटा:", "टिप्पणियाँ:",
+            "सूचना: यह रिपोर्ट तकनीकी सहायता के लिए है और अकेले किसी पुर्ज़े की खराबी सिद्ध नहीं करती। माप और निर्माता की प्रक्रियाओं की पुष्टि करें।",
+            "अज्ञात", "उपलब्ध नहीं")
         "zh" -> ReportWords("车辆诊断报告", "扫描编号", "日期", "车辆", "适配器", "协议",
             "故障代码：", "接收的数据中未发现故障代码。", "实时数据：", "备注：",
             "提示：本报告仅供技术参考，不能单独证明部件损坏。请核实测量结果和制造商维修流程。",
@@ -109,6 +113,7 @@ object ScanReportBuilder {
             "es" -> when (key) { "stored" -> "Registrado"; "pending" -> "Pendiente"; "permanent" -> "Permanente"; else -> status }
             "ru" -> when (key) { "stored" -> "Сохранён"; "pending" -> "Ожидает"; "permanent" -> "Постоянный"; else -> status }
             "zh" -> when (key) { "stored" -> "已存储"; "pending" -> "待处理"; "permanent" -> "永久"; else -> status }
+            "hi" -> when (key) { "stored" -> "सहेजा गया"; "pending" -> "लंबित"; "permanent" -> "स्थायी"; else -> status }
             "fa" -> when (key) { "stored" -> "ثبت‌شده"; "pending" -> "در انتظار"; "permanent" -> "دائمی"; else -> status }
             "ku" -> when (key) { "stored" -> "تۆمارکراو"; "pending" -> "چاوەڕوان"; "permanent" -> "هەمیشەیی"; else -> status }
             else -> when (key) { "stored" -> "Stored"; "pending" -> "Pending"; "permanent" -> "Permanent"; else -> status }
@@ -137,6 +142,7 @@ object ScanReportBuilder {
             "es" -> listOf("Temperatura del refrigerante", "Presión del colector", "Régimen del motor", "Velocidad del vehículo", "Avance de encendido", "Temperatura de admisión", "Caudal de aire", "Posición del acelerador", "Voltaje del módulo")
             "ru" -> listOf("Температура охлаждающей жидкости", "Давление во впускном коллекторе", "Обороты двигателя", "Скорость автомобиля", "Угол опережения зажигания", "Температура впускного воздуха", "Расход воздуха", "Положение дросселя", "Напряжение блока управления")
             "zh" -> listOf("冷却液温度", "进气歧管压力", "发动机转速", "车速", "点火提前角", "进气温度", "空气流量", "节气门位置", "控制模块电压")
+            "hi" -> listOf("कूलेंट तापमान", "इनटेक मैनिफोल्ड दबाव", "इंजन RPM", "वाहन की गति", "इग्निशन टाइमिंग", "इनटेक हवा का तापमान", "वायु प्रवाह दर", "थ्रॉटल स्थिति", "कंट्रोल मॉड्यूल वोल्टेज")
             "fa" -> listOf("دمای مایع خنک‌کننده", "فشار منیفولد ورودی", "دور موتور", "سرعت خودرو", "آوانس جرقه", "دمای هوای ورودی", "دبی هوا", "موقعیت دریچه گاز", "ولتاژ واحد کنترل")
             "ku" -> listOf("پلەی گەرمیی ساردکەرەوە", "فشاری مانیفۆڵدی هەڵمژین", "خێرایی سووڕی مۆتۆر", "خێرایی ئۆتۆمبێل", "پێشخستنی ئاگر", "پلەی گەرمیی هەوای هەڵمژین", "ڕێژەی ڕەوتی هەوا", "شوێنی بۆتڵ", "ڤۆڵتاژی یەکەی کۆنترۆڵ")
             else -> listOf("Coolant temperature", "Intake manifold pressure", "Engine RPM", "Vehicle speed", "Ignition timing advance", "Intake air temperature", "Air flow rate", "Throttle position", "Control module voltage")
