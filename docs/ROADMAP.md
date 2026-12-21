@@ -1,43 +1,49 @@
 # Roadmap
 
-## Milestone 1 — Android foundation (repository bootstrap)
+## Milestone 1 — Android foundation
 - [x] Kotlin + Jetpack Compose app shell
 - [x] Arabic-first diagnostic dashboard
-- [x] VCI transport abstraction
+- [x] Hardware-neutral VCI transport abstraction (vendor driver pending)
 - [x] Read-only OBD service request boundary
 - [x] Basic PID and DTC decoders
 - [x] Starter Arabic DTC explanations
-- [x] Unit tests for pure decoding logic
-- [ ] Run Gradle build and unit tests in CI
+- [x] Unit tests for decoding logic
+- [ ] Successful Android CI build and unit-test run
 
-## Milestone 2 — Real VCI integration
+## Milestone 2 — Offline OBD protocol core
+- [x] Supported PID bitmap parsing and next-block traversal
+- [x] Standard Mode 01 live PID response decoding for selected PIDs
+- [x] Mode 02 freeze-frame PID parsing for selected PIDs
+- [x] Mode 01 readiness/MIL status parsing
+- [x] VIN parsing after ISO-TP reassembly
+- [x] ISO-TP single/first/consecutive-frame reassembly from offline frames
+- [ ] Recorded real-adapter fixture validation
+
+## Milestone 3 — Application data and reporting
+- [x] Arabic text report builder
+- [ ] Persistent scan history
+- [ ] PDF export and share flow
+- [ ] Vehicle profile and supported-PID coverage display
+
+## Milestone 4 — Real VCI integration
 - [ ] Select a VCI with documented Android SDK/API and supported protocol list
 - [ ] Implement adapter-specific Bluetooth/USB/Wi-Fi transport
 - [ ] Connection lifecycle, timeouts, retries and cancellation
 - [ ] Normalize ELM/vendor responses and adapter errors
-- [ ] Test with recorded protocol fixtures
+- [ ] Validate with recorded protocol fixtures and a real vehicle
 
-## Milestone 3 — Robust OBD-II
-- [ ] Supported PID bitmap traversal (01 00 / 20 / 40 / 60...)
-- [ ] Correct per-PID response parsing and validation
-- [ ] Freeze-frame support
-- [ ] VIN multi-frame parsing
-- [ ] Readiness monitors and MIL status
-- [ ] Scan session persistence and export
-
-## Milestone 4 — Advanced diagnostics
-- [ ] ISO-TP segmentation/reassembly
-- [ ] UDS session and service layer
+## Milestone 5 — Advanced diagnostics
+- [ ] UDS session/service layer with validated transport
 - [ ] ECU discovery and topology, vehicle-specific
-- [ ] ABS/SRS/transmission/body modules where documented
+- [ ] ABS/SRS/transmission/body modules where documented and licensed
 - [ ] OEM security gateway and licensed data integrations
 
-## Milestone 5 — Workshop-grade product
-- [ ] Active tests after independent safety review
-- [ ] Service functions and resets with verified procedures
+## Milestone 6 — Workshop-grade product
+- [ ] Active tests only after independent safety review
+- [ ] Service functions/resets with verified OEM procedures
 - [ ] Vehicle coverage matrix and regression fleet
 - [ ] Arabic PDF reports and customer history
 - [ ] Release signing, privacy/security review and field validation
 
-## Explicitly out of scope until validated
-Clearing codes, actuator tests, coding, adaptation, security access and ECU flashing are not implemented in this milestone.
+## Explicitly excluded until independently validated
+Clearing codes, actuator tests, security access, coding, adaptation and ECU flashing are not implemented.
