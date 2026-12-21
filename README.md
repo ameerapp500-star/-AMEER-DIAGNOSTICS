@@ -69,3 +69,8 @@ The app does not fabricate scan results. Without a connected adapter it cannot c
 - Diagnostic knowledge packs can now be imported from a user-selected JSON file, validated with the existing schema/checksum rules, stored in app-private storage, restored on launch, listed and removed from the app. The app warns that SHA-256 is integrity checking only; publisher signatures are not yet implemented.
 
 - The Android interface now uses a modern Material 3 visual system with a refined teal/ivory palette, rounded cards, clearer hierarchy, improved vehicle-entry grouping and a prominent scan action. Arabic RTL and language selection remain supported.
+
+
+## Advanced diagnostic scope
+
+See [Advanced diagnostics scope](docs/ADVANCED_DIAGNOSTICS_SCOPE.md) for the new read-only UDS/ISO-TP protocol primitives, VCI target inventory, module coverage matrix and OEM data provenance model. These additions do not claim live ABS/SRS/TCM or non-ELM adapter support until concrete drivers and vehicle validation exist.

@@ -35,9 +35,11 @@
 - [x] Generic OBD-II scan orchestration for advertised PIDs, readiness and standard DTC services
 - [x] Read-only Mode 02 freeze-frame request path and standard response layout parser
 - [x] ELM protocol-number detection and common adapter-response classification
-- [ ] Implement and validate actual Bluetooth Classic / BLE / USB Host / Wi-Fi drivers
+- [x] Add explicit VCI transport target inventory and implementation-state reporting
+- [ ] Implement and validate actual BLE / USB Host / Wi-Fi drivers
 - [ ] Add vendor SDK providers for STN/OBDLink and supported commercial interfaces
 - [ ] Validate exact adapter models and firmware against real vehicles
+- [x] Add driver target inventory for ELM327, STN/OBDLink, J2534, DoIP, CAN-FD and OEM SDK families
 - [ ] Select a VCI with documented Android SDK/API and supported protocol list
 - [ ] Implement adapter-specific Bluetooth/USB/Wi-Fi transport
 - [ ] Connection lifecycle, timeouts, retries and cancellation
@@ -45,9 +47,13 @@
 - [ ] Validate with recorded protocol fixtures and a real vehicle
 
 ## Milestone 5 — Advanced diagnostics
+- [x] Add read-only UDS 0x22/0x19 request builders and response classification (protocol layer only)
+- [x] Add ISO-TP CAN frame encoder and flow-control frame model (not yet wired to a live CAN driver)
 - [ ] UDS session/service layer with validated transport
 - [ ] ECU discovery and topology, vehicle-specific
+- [x] Add explicit per-module coverage states and prerequisites; no unsupported module is claimed as scanned
 - [ ] ABS/SRS/transmission/body modules where documented and licensed
+- [ ] Obtain and integrate official/licensed OEM DTC/DID datasets for exact vehicle variants
 - [ ] OEM security gateway and licensed data integrations
 
 ## Milestone 6 — Workshop-grade product
