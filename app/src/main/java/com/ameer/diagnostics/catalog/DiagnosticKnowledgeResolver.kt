@@ -2,7 +2,7 @@ package com.ameer.diagnostics.catalog
 
 import com.ameer.diagnostics.data.DtcCatalog
 
-enum class KnowledgeResolution { LOCALIZED_GENERIC, ARABIC_LEGACY, CODE_ONLY }
+enum class KnowledgeResolution { OEM_PACK, PACK_GENERIC, LOCALIZED_GENERIC, ARABIC_LEGACY, CODE_ONLY }
 
 data class ResolvedDtcKnowledge(
     val code:String,
@@ -14,15 +14,22 @@ data class ResolvedDtcKnowledge(
     val translationQuality:TranslationQuality
 )
 
-/** Selects only information that actually exists in a reviewed/local data source. */
 object DiagnosticKnowledgeResolver {
- fun resolve(code:String,languageTag:String):ResolvedDtcKnowledge {
+ fun resolve(
+  code:String,
+  languageTag:String,
+  knowledgeStore:DiagnosticKnowledgeStore?=null,
+  make:String?=null,
+  model:String?=null,
+  year:Int?=null,
+  engineCode:String?=null
+ ):ResolvedDtcKnowledge {
+  val installed=knowledgeStore?.findApplicable(code,make,model,year,engineCode).orEmpty()
+  val packed=installed.firstOrNull { it.kind != KnowledgeKind.GENERIC_SAE } ?: installed.firstOrNull()
+  if(packed!=null) return fromEntry(packed,languageTag,
+   if(packed.kind==KnowledgeKind.GENERIC_SAE) KnowledgeResolution.PACK_GENERIC else KnowledgeResolution.OEM_PACK)
   val localized=StarterDiagnosticCatalog.catalog.findCode(code)
-  if(localized!=null) return ResolvedDtcKnowledge(
-   localized.code,localized.title.resolve(languageTag),localized.explanation.resolve(languageTag),
-   localized.safetyNote.resolve(languageTag),localized.sourceName,KnowledgeResolution.LOCALIZED_GENERIC,
-   listOf(localized.title.quality(languageTag),localized.explanation.quality(languageTag)).maxBy { it.ordinal }
-  )
+  if(localized!=null) return fromEntry(localized,languageTag,KnowledgeResolution.LOCALIZED_GENERIC)
   val legacy=DtcCatalog.find(code)
   if(legacy!=null && languageTag.substringBefore('-').equals("ar",true)) return ResolvedDtcKnowledge(
    legacy.code,legacy.titleAr,legacy.explanationAr,legacy.cautionAr,
@@ -33,4 +40,10 @@ object DiagnosticKnowledgeResolver {
    "Use vehicle-specific service information; do not infer a failed component from the code alone.",
    "No matching localized catalog record",KnowledgeResolution.CODE_ONLY,TranslationQuality.MISSING)
  }
+
+ private fun fromEntry(entry:DiagnosticCodeEntry,languageTag:String,resolution:KnowledgeResolution)=ResolvedDtcKnowledge(
+  entry.code,entry.title.resolve(languageTag),entry.explanation.resolve(languageTag),entry.safetyNote.resolve(languageTag),
+  entry.sourceName,resolution,
+  listOf(entry.title.quality(languageTag),entry.explanation.quality(languageTag)).maxBy { it.ordinal }
+ )
 }
