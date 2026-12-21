@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
@@ -93,8 +94,19 @@ private fun DiagnosticsApp(initialLanguage: String) {
         if (uri != null) scope.launch {
             val imported = runCatching {
                 val json = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    val input = context.contentResolver.openInputStream(uri)
                         ?: error("Could not read selected diagnostic pack")
+                    input.use { stream ->
+                        val output = ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = stream.read(buffer)
+                            if (count < 0) break
+                            require(output.size() + count <= 5_500_000) { "Diagnostic pack exceeds 5.5 MB" }
+                            output.write(buffer, 0, count)
+                        }
+                        String(output.toByteArray(), Charsets.UTF_8)
+                    }
                 }
                 withContext(Dispatchers.IO) { packArchive.importEnvelope(json) }
             }.getOrElse { com.ameer.diagnostics.catalog.PackArchiveImportResult(false, errors = listOf(it.message ?: "import_failed")) }
